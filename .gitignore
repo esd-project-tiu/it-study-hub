@@ -1,0 +1,24 @@
+# Premium content staged for upload to Cloudflare KV. NEVER commit: premium PDFs (modules 9-12) live here.
+premium-export/
+/kv-*.json
+kv-bulk.json
+
+# Safety net: premium PDFs must never be committed from the public pdf/ folder either
+pdf/*_Module_9.pdf
+pdf/*_Module_10.pdf
+pdf/*_Module_11.pdf
+pdf/*_Module_12.pdf
+
+# Secrets
+.dev.vars
+service-account*.json
+*.pem
+
+# Tooling
+node_modules/
+.wrangler/
+
+# Local backup files — never commit
+*.tiu-backup
+*.bak
+*.backup

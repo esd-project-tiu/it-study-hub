@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <meta charset="UTF-8">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="shortcut icon" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#05050a">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Study Hub – Placement Quiz</title>
+<meta name="description" content="Take a short placement quiz in C, Java, Python, C++, R or JavaScript and find out if you are a beginner, intermediate or advanced learner.">
+<link rel="canonical" href="https://itstudyhub.dpdns.org/quiz">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IT Study Hub">
+<meta property="og:title" content="IT Study Hub – Placement Quiz">
+<meta property="og:description" content="Take a short placement quiz in C, Java, Python, C++, R or JavaScript and find out if you are a beginner, intermediate or advanced learner.">
+<meta property="og:url" content="https://itstudyhub.dpdns.org/quiz">
+<meta property="og:image" content="https://itstudyhub.dpdns.org/img/team_image.jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/global.css">
+<link rel="stylesheet" href="css/quiz-page.css">
+</head>
+<body>
+<nav class="site-nav">
+  <a href="index.html" class="site-nav-logo">IT <span>STUDY</span> HUB</a>
+  <div class="site-nav-right">
+    <a href="courses.html" class="nav-courses-btn"><i class="ti ti-books" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> Courses</a>
+    <a href="index.html" class="nav-back-btn">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8 2L4 6L8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Home
+    </a>
+  </div>
+</nav>
+<div class="quiz-container">
+
+  <!-- HEADER -->
+  <div class="quiz-header">
+    <div class="badge">IT Study Hub · TIU</div>
+    <h1>Find Your <span>Level</span><br>Before You Learn</h1>
+    <p>Take a short placement quiz on any subject. We'll tell you if you're a Beginner, Intermediate, or Advanced learner — so you buy the right course.</p>
+  </div>
+
+  <!-- SUBJECT SELECTOR -->
+  <div id="subjectScreen">
+    <div class="section-title">Choose a Subject</div>
+    <div class="subject-grid">
+      <div class="subject-card" onclick="startQuiz('c')">
+        <span class="icon"><i class="ti ti-settings-2" aria-hidden="true" style="font-size:18px;vertical-align:-2px;"></i></span>
+        <h3>C Programming</h3>
+        <p>25 Questions · ~10 min</p>
+      </div>
+      <div class="subject-card" onclick="startQuiz('java')">
+        <span class="icon"><i class="ti ti-coffee" aria-hidden="true" style="font-size:18px;vertical-align:-2px;"></i></span>
+        <h3>OOPs Using Java</h3>
+        <p>25 Questions · ~10 min</p>
+      </div>
+      <div class="subject-card" onclick="startQuiz('python')">
+        <span class="icon"><i class="ti ti-brand-python" aria-hidden="true" style="font-size:18px;vertical-align:-2px;"></i></span>
+        <h3>Python Programming</h3>
+        <p>25 Questions · ~10 min</p>
+      </div>
+      <div class="subject-card" onclick="startQuiz('cpp')">
+        <span class="icon"><i class="ti ti-plus" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i></span>
+        <h3>C++ Programming</h3>
+        <p>25 Questions · ~10 min</p>
+      </div>
+      <div class="subject-card" onclick="startQuiz('r')">
+        <span class="icon">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="17" cy="14" rx="12" ry="10" fill="#1a6ea8" opacity="0.18"/>
+            <ellipse cx="16" cy="13" rx="11" ry="9" fill="#1a6ea8" opacity="0.28"/>
+            <text x="5" y="27" font-family="'Space Mono',monospace" font-weight="700" font-size="26" fill="#2066b0">R</text>
+            <ellipse cx="25" cy="27" rx="6" ry="5" fill="#7ba7cb" opacity="0.22"/>
+          </svg>
+        </span>
+        <h3>R Language</h3>
+        <p>25 Questions · ~10 min</p>
+      </div>
+      <div class="subject-card" onclick="startQuiz('js')">
+        <span class="icon">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="32" height="32" rx="5" fill="#f7df1e" opacity="0.9"/>
+            <text x="5" y="28" font-family="'Space Mono',monospace" font-weight="700" font-size="17" fill="#222">JS</text>
+          </svg>
+        </span>
+        <h3>JavaScript</h3>
+        <p>25 Questions · ~10 min</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen">
+    <div class="quiz-top">
+      <div class="quiz-subject-label" id="quizSubjectLabel"></div>
+      <div class="quiz-progress-text" id="quizProgressText"></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div id="levelTag" class="level-tag beginner">Beginner</div>
+    <div class="question-card">
+      <div class="question-num" id="questionNum"></div>
+      <div class="question-text" id="questionText"></div>
+      <div id="codeBlock" class="code-block" style="display:none"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+    </div>
+    <div class="feedback-bar" id="feedbackBar"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen">
+    <div class="result-card">
+      <div class="result-level-badge" id="resultEmoji"></div>
+      <div class="result-level-name" id="resultLevelName"></div>
+      <div class="result-subject" id="resultSubject"></div>
+      <div class="score-display" id="scoreDisplay"></div>
+      <div class="score-label">Total Score</div>
+      <div class="score-breakdown">
+        <div class="breakdown-item b">
+          <div class="bd-label">Beginner</div>
+          <div class="bd-val" id="bdBeginner">0/3</div>
+        </div>
+        <div class="breakdown-item i">
+          <div class="bd-label">Intermediate</div>
+          <div class="bd-val" id="bdIntermediate">0/3</div>
+        </div>
+        <div class="breakdown-item a">
+          <div class="bd-label">Advanced</div>
+          <div class="bd-val" id="bdAdvanced">0/2</div>
+        </div>
+      </div>
+      <div class="result-description" id="resultDesc"></div>
+      <div class="action-row">
+        <button class="btn-primary" onclick="retryQuiz()"><i class="ti ti-repeat" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> Retry This Quiz</button>
+        <button class="btn-secondary" onclick="backToSubjects()">← Choose Another Subject</button>
+      </div>
+      <!-- Login note -->
+      <div id="loginSaveNote" style="display:none;margin-top:16px;background:rgba(200,241,53,0.08);border:1px solid rgba(200,241,53,0.2);border-radius:10px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#c8f135;align-items:center;gap:8px;justify-content:center;text-align:center;">
+        <i class="ti ti-device-floppy" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> <a href="Login.html" style="color:#c8f135;font-weight:700;">Sign in</a> to save your score, earn XP and appear on the leaderboard!
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// QUIZ DATA — 25 questions per subject
+// ─────────────────────────────────────────────
+
+const QUIZZES = {
+  c: {
+    name: "C Programming",
+    questions: [
+      { level:"beginner", text:"Which symbol is used to end a statement in C?", options:["A) :", "B) ;", "C) .", "D) #"], answer:1 },
+      { level:"beginner", text:"Which function is the entry point of a C program?", options:["A) start()", "B) main()", "C) run()", "D) init()"], answer:1 },
+      { level:"beginner", text:"Which header file is required for printf()?", options:["A) math.h", "B) conio.h", "C) stdio.h", "D) string.h"], answer:2 },
+      { level:"beginner", text:"Which of these is NOT a valid C data type?", options:["A) int", "B) float", "C) real", "D) char"], answer:2 },
+      { level:"beginner", text:"What is the size of char in C?", options:["A) 1 byte", "B) 2 bytes", "C) 4 bytes", "D) 8 bytes"], answer:0 },
+      { level:"beginner", text:"Which operator is used for assignment?", options:["A) ==", "B) =", "C) :=", "D) ==="], answer:1 },
+      { level:"beginner", text:"Which loop executes at least once?", options:["A) for", "B) while", "C) do-while", "D) none"], answer:2 },
+      { level:"beginner", text:"Which keyword is used to declare constant variables?", options:["A) final", "B) constant", "C) const", "D) fixed"], answer:2 },
+
+      { level:"intermediate", text:"What is the output?\nint a=5; printf(\"%d\", a++);", options:["A) 6", "B) 5", "C) Error", "D) Garbage"], answer:1 },
+      { level:"intermediate", text:"Which function is used to allocate memory dynamically?", options:["A) alloc()", "B) malloc()", "C) create()", "D) new()"], answer:1 },
+      { level:"intermediate", text:"Which of the following is a pointer declaration?", options:["A) int p;", "B) int *p;", "C) pointer p;", "D) ptr int p;"], answer:1 },
+      { level:"intermediate", text:"Which keyword prevents variable modification?", options:["A) static", "B) const", "C) volatile", "D) register"], answer:1 },
+      { level:"intermediate", text:"What does strlen() return?", options:["A) size of array", "B) length of string", "C) characters + NULL", "D) ASCII value"], answer:1 },
+      { level:"intermediate", text:"What is the default return type of functions in old C?", options:["A) void", "B) int", "C) char", "D) float"], answer:1 },
+      { level:"intermediate", text:"Which storage class keeps variable value between function calls?", options:["A) auto", "B) static", "C) register", "D) extern"], answer:1 },
+      { level:"intermediate", text:"Which operator is used to access value at address?", options:["A) &", "B) *", "C) ->", "D) ."], answer:1 },
+      { level:"intermediate", text:"What is recursion?", options:["A) Loop inside loop", "B) Function calling itself", "C) Pointer operation", "D) Memory allocation"], answer:1 },
+
+      { level:"advanced", text:"What is the output?\nprintf(\"%d\", sizeof('A'));", options:["A) 1", "B) 2", "C) 4", "D) Depends on compiler"], answer:2 },
+      { level:"advanced", text:"What is dangling pointer?", options:["A) Null pointer", "B) Pointer to freed memory", "C) Pointer to constant", "D) Pointer to array"], answer:1 },
+      { level:"advanced", text:"What is the output?\nint x=10; printf(\"%d %d\", x, x++);", options:["A) 10 11", "B) 11 10", "C) Undefined behavior", "D) 10 10"], answer:2 },
+      { level:"advanced", text:"Which function frees allocated memory?", options:["A) delete()", "B) remove()", "C) free()", "D) destroy()"], answer:2 },
+      { level:"advanced", text:"What is function pointer?", options:["A) Pointer to variable", "B) Pointer storing function address", "C) Array pointer", "D) Null pointer"], answer:1 },
+      { level:"advanced", text:"What is the output?\nint arr[3]={1,2,3}; printf(\"%d\", *(arr+1));", options:["A) 1", "B) 2", "C) 3", "D) Error"], answer:1 },
+      { level:"advanced", text:"Which is true about structures?", options:["A) Store different data types", "B) Store same data types", "C) Cannot contain functions", "D) A & C"], answer:3 },
+      { level:"advanced", text:"What is segmentation fault?", options:["A) Syntax error", "B) Memory access violation", "C) Runtime math error", "D) Compiler error"], answer:1 }
+    ]
+  },
+  java: {
+    name: "OOPs Using Java",
+    questions: [
+      { level:"beginner", text:"Java is a ____ language.", options:["A) Procedural","B) Object-Oriented","C) Functional only","D) Assembly"], answer:1 },
+      { level:"beginner", text:"Which method is the entry point of a Java program?", options:["A) start()","B) main()","C) run()","D) init()"], answer:1 },
+      { level:"beginner", text:"Which keyword is used to create an object?", options:["A) create","B) new","C) object","D) make"], answer:1 },
+      { level:"beginner", text:"Which of these is NOT a primitive type?", options:["A) int","B) float","C) String","D) char"], answer:2 },
+      { level:"beginner", text:"Java code is compiled into?", options:["A) Machine code","B) Bytecode","C) Assembly","D) Binary"], answer:1 },
+      { level:"beginner", text:"Which symbol is used to end statements?", options:["A) :","B) ;","C) .","D) #"], answer:1 },
+      { level:"beginner", text:"Which keyword is used to inherit a class?", options:["A) implement","B) inherit","C) extends","D) super"], answer:2 },
+      { level:"beginner", text:"Which keyword is used to print output?", options:["A) print()","B) echo","C) System.out.println()","D) cout"], answer:2 },
+
+      { level:"intermediate", text:"Which is NOT an OOP principle?", options:["A) Encapsulation","B) Inheritance","C) Compilation","D) Polymorphism"], answer:2 },
+      { level:"intermediate", text:"What is method overloading?", options:["A) Same method name, different parameters","B) Same method name, same parameters","C) Different name, same parameters","D) None"], answer:0 },
+      { level:"intermediate", text:"What is method overriding?", options:["A) Child redefining parent method","B) Same class methods","C) Constructor call","D) Loop"], answer:0 },
+      { level:"intermediate", text:"Which keyword prevents inheritance?", options:["A) static","B) final","C) private","D) const"], answer:1 },
+      { level:"intermediate", text:"Which access modifier is most restrictive?", options:["A) public","B) protected","C) private","D) default"], answer:2 },
+      { level:"intermediate", text:"What does JVM stand for?", options:["A) Java Variable Machine","B) Java Virtual Machine","C) Java Verified Machine","D) Just Virtual Machine"], answer:1 },
+      { level:"intermediate", text:"Which collection stores unique elements?", options:["A) List","B) Set","C) ArrayList","D) Vector"], answer:1 },
+      { level:"intermediate", text:"Which exception is checked?", options:["A) ArithmeticException","B) NullPointerException","C) IOException","D) ArrayIndexOutOfBoundsException"], answer:2 },
+      { level:"intermediate", text:"Which keyword refers to parent class object?", options:["A) parent","B) super","C) base","D) this"], answer:1 },
+
+      { level:"advanced", text:"Java supports multiple inheritance using?", options:["A) Classes","B) Interfaces","C) Objects","D) Constructors"], answer:1 },
+      { level:"advanced", text:"What is abstraction?", options:["A) Hiding implementation details","B) Showing all data","C) Memory allocation","D) Looping"], answer:0 },
+      { level:"advanced", text:"Which keyword is used for interface implementation?", options:["A) extends","B) implements","C) inherits","D) interface"], answer:1 },
+      { level:"advanced", text:"Which is thread creation method?", options:["A) run() only","B) start()","C) execute()","D) begin()"], answer:1 },
+      { level:"advanced", text:"What is synchronization used for?", options:["A) Speed increase","B) Thread safety","C) Memory freeing","D) Compilation"], answer:1 },
+      { level:"advanced", text:"Which memory area stores objects?", options:["A) Stack","B) Heap","C) Code","D) Register"], answer:1 },
+      { level:"advanced", text:"What is garbage collection?", options:["A) Delete files","B) Remove unused objects","C) Stop program","D) Debug code"], answer:1 },
+      { level:"advanced", text:"Which concept allows one interface many methods?", options:["A) Encapsulation","B) Polymorphism","C) Abstraction","D) Inheritance"], answer:1 }
+    ]
+  },
+  python: {
+    name: "Python Programming",
+    questions: [
+      { level:"beginner", text:"Python is a ____ language.", options:["A) Compiled","B) Interpreted","C) Assembly","D) Machine"], answer:1 },
+      { level:"beginner", text:"Which symbol is used for comments in Python?", options:["A) //","B) /* */","C) #","D) --"], answer:2 },
+      { level:"beginner", text:"Which function prints output?", options:["A) echo()","B) printf()","C) print()","D) output()"], answer:2 },
+      { level:"beginner", text:"Which of these is NOT a Python data type?", options:["A) int","B) float","C) char","D) list"], answer:2 },
+      { level:"beginner", text:"Which bracket is used for lists?", options:["A) ()","B) []","C) {}","D) <>"], answer:1 },
+      { level:"beginner", text:"What is the output?\nprint(type(10))", options:["A) int","B) <class 'int'>","C) number","D) integer"], answer:1 },
+      { level:"beginner", text:"Which keyword is used for loops?", options:["A) repeat","B) for","C) loop","D) iterate"], answer:1 },
+      { level:"beginner", text:"Which operator is used for exponentiation?", options:["A) ^","B) **","C) ^^","D) pow"], answer:1 },
+
+      { level:"intermediate", text:"What is the output?\nx = \"5\"; y = 5; print(x == y)", options:["A) True","B) False","C) Error","D) 5"], answer:1 },
+      { level:"intermediate", text:"Which keyword defines a function?", options:["A) function","B) define","C) def","D) func"], answer:2 },
+      { level:"intermediate", text:"What does len() return?", options:["A) Memory size","B) Number of elements","C) Data type","D) ASCII value"], answer:1 },
+      { level:"intermediate", text:"Which structure stores key–value pairs?", options:["A) List","B) Tuple","C) Dictionary","D) Set"], answer:2 },
+      { level:"intermediate", text:"Which keyword handles exceptions?", options:["A) catch","B) except","C) error","D) handle"], answer:1 },
+      { level:"intermediate", text:"What is list slicing?", options:["A) Removing elements","B) Accessing subset of list","C) Sorting list","D) Reversing list"], answer:1 },
+      { level:"intermediate", text:"Which is immutable?", options:["A) List","B) Dictionary","C) Tuple","D) Set"], answer:2 },
+      { level:"intermediate", text:"Which keyword is used for classes?", options:["A) object","B) class","C) define","D) new"], answer:1 },
+      { level:"intermediate", text:"Which loop runs while condition is true?", options:["A) for","B) do-while","C) while","D) repeat"], answer:2 },
+
+      { level:"advanced", text:"What is the output?\nprint([i*i for i in range(3)])", options:["A) [1,4,9]","B) [0,1,4]","C) [0,1,4,9]","D) Error"], answer:1 },
+      { level:"advanced", text:"What is a lambda function?", options:["A) Named function","B) Anonymous function","C) Recursive function","D) Built-in function"], answer:1 },
+      { level:"advanced", text:"What is the output?\ndef f(x, lst=[]): lst.append(x); return lst\nprint(f(1)); print(f(2))", options:["A) [1] [2]","B) [1] [1,2]","C) [1,2] [2]","D) Error"], answer:1 },
+      { level:"advanced", text:"What is GIL in Python?", options:["A) Global Interpreter Lock","B) General Input Loop","C) Global Internal Logic","D) General Interpreter Layer"], answer:0 },
+      { level:"advanced", text:"Which module handles regular expressions?", options:["A) regex","B) pyregex","C) re","D) pattern"], answer:2 },
+      { level:"advanced", text:"What does __init__ do?", options:["A) Deletes object","B) Constructor method","C) Static method","D) Destructor"], answer:1 },
+      { level:"advanced", text:"Which method converts string to list?", options:["A) split()","B) slice()","C) join()","D) convert()"], answer:0 },
+      { level:"advanced", text:"What is generator?", options:["A) Function returning multiple values","B) Function using yield","C) Loop","D) Module"], answer:1 }
+    ]
+  },
+  cpp: {
+    name: "C++ Programming",
+    questions: [
+      { level:"beginner", text:"C++ is an extension of which language?", options:["A) Java","B) Python","C) C","D) C#"], answer:2 },
+      { level:"beginner", text:"Which symbol is used for output in C++?", options:["A) printf","B) echo","C) cout","D) print"], answer:2 },
+      { level:"beginner", text:"Which header is required for cout?", options:["A) stdio.h","B) iostream","C) conio.h","D) string.h"], answer:1 },
+      { level:"beginner", text:"Which namespace is commonly used in C++?", options:["A) std","B) main","C) system","D) global"], answer:0 },
+      { level:"beginner", text:"Which operator is used for input?", options:["A) >>","B) <<","C) <>","D) ::"], answer:0 },
+      { level:"beginner", text:"Which keyword creates a class?", options:["A) object","B) class","C) define","D) struct"], answer:1 },
+      { level:"beginner", text:"Which function is entry point?", options:["A) start()","B) run()","C) main()","D) init()"], answer:2 },
+      { level:"beginner", text:"Which of these is NOT a C++ data type?", options:["A) int","B) float","C) string","D) real"], answer:3 },
+
+      { level:"intermediate", text:"What is encapsulation?", options:["A) Wrapping data + methods","B) Looping","C) Memory allocation","D) Inheritance"], answer:0 },
+      { level:"intermediate", text:"Which keyword is used for inheritance?", options:["A) inherit","B) extends","C) :","D) super"], answer:2 },
+      { level:"intermediate", text:"What is function overloading?", options:["A) Same name, diff parameters","B) Same name, same parameters","C) Different names","D) Constructor"], answer:0 },
+      { level:"intermediate", text:"Which operator is used for dynamic memory?", options:["A) malloc","B) alloc","C) new","D) create"], answer:2 },
+      { level:"intermediate", text:"Which keyword deletes memory?", options:["A) remove","B) free","C) delete","D) clear"], answer:2 },
+      { level:"intermediate", text:"Which concept allows many forms?", options:["A) Encapsulation","B) Polymorphism","C) Abstraction","D) Inheritance"], answer:1 },
+      { level:"intermediate", text:"Which access specifier is default in class?", options:["A) public","B) private","C) protected","D) default"], answer:1 },
+      { level:"intermediate", text:"What is constructor?", options:["A) Destructor","B) Function initializing object","C) Loop","D) Pointer"], answer:1 },
+      { level:"intermediate", text:"Which operator is scope resolution?", options:["A) .","B) ->","C) ::","D) &"], answer:2 },
+
+      { level:"advanced", text:"Which supports multiple inheritance?", options:["A) Java","B) Python","C) C++","D) C"], answer:2 },
+      { level:"advanced", text:"What is virtual function?", options:["A) Static function","B) Runtime polymorphism function","C) Constructor","D) Inline function"], answer:1 },
+      { level:"advanced", text:"What is pure virtual function?", options:["A) Function without body","B) Static function","C) Inline function","D) Friend function"], answer:0 },
+      { level:"advanced", text:"Which pointer refers to current object?", options:["A) self","B) this","C) current","D) obj"], answer:1 },
+      { level:"advanced", text:"What is template?", options:["A) Generic programming","B) Loop","C) Memory allocation","D) Pointer"], answer:0 },
+      { level:"advanced", text:"What is operator overloading?", options:["A) Redefine operator behavior","B) Delete operator","C) Create new operator","D) Loop operator"], answer:0 },
+      { level:"advanced", text:"Which allows compile-time polymorphism?", options:["A) Virtual function","B) Function overloading","C) Inheritance","D) Encapsulation"], answer:1 },
+      { level:"advanced", text:"What is destructor?", options:["A) Constructor","B) Function freeing object","C) Loop","D) Pointer"], answer:1 }
+    ]
+  },
+  r: {
+    name: "R Language",
+    questions: [
+      { level:"beginner", text:"R is primarily used for?", options:["A) Web development","B) Statistical computing & data analysis","C) Game development","D) Mobile apps"], answer:1 },
+      { level:"beginner", text:"Which symbol is used for assignment in R?", options:["A) =","B) ==","C) <-","D) :="], answer:2 },
+      { level:"beginner", text:"Which function prints output in R?", options:["A) echo()","B) print()","C) output()","D) show()"], answer:1 },
+      { level:"beginner", text:"Which symbol is used for single-line comments in R?", options:["A) //","B) #","C) --","D) /*"], answer:1 },
+      { level:"beginner", text:"Which function creates a vector in R?", options:["A) vector()","B) v()","C) c()","D) list()"], answer:2 },
+      { level:"beginner", text:"Which function shows the data type of a variable?", options:["A) typeof()","B) class()","C) type()","D) datatype()"], answer:1 },
+      { level:"beginner", text:"R indexing starts at?", options:["A) 0","B) 1","C) -1","D) 2"], answer:1 },
+      { level:"beginner", text:"Which function reads a CSV file in R?", options:["A) load.csv()","B) import()","C) read.csv()","D) open.csv()"], answer:2 },
+
+      { level:"intermediate", text:"Which package is used for data manipulation?", options:["A) ggplot2","B) dplyr","C) caret","D) shiny"], answer:1 },
+      { level:"intermediate", text:"Which function applies a function to each element of a list?", options:["A) loop()","B) apply()","C) lapply()","D) map()"], answer:2 },
+      { level:"intermediate", text:"What does the pipe operator |> (or %>%) do?", options:["A) Logical OR","B) Passes output of one function to the next","C) Creates a vector","D) Loops over values"], answer:1 },
+      { level:"intermediate", text:"Which function filters rows in dplyr?", options:["A) select()","B) mutate()","C) filter()","D) arrange()"], answer:2 },
+      { level:"intermediate", text:"What is a data frame in R?", options:["A) A single column of data","B) A matrix of numbers only","C) A table with rows and named columns of mixed types","D) A list of vectors"], answer:2 },
+      { level:"intermediate", text:"Which function checks for missing values?", options:["A) isnull()","B) is.na()","C) missing()","D) isempty()"], answer:1 },
+      { level:"intermediate", text:"Which ggplot2 function adds a plot layer?", options:["A) +","B) layer()","C) add()","D) append()"], answer:0 },
+      { level:"intermediate", text:"Which function returns number of rows in a data frame?", options:["A) ncol()","B) length()","C) nrow()","D) dim()"], answer:2 },
+      { level:"intermediate", text:"Which R structure stores elements of different types?", options:["A) Vector","B) Matrix","C) List","D) Array"], answer:2 },
+
+      { level:"advanced", text:"What is the output?\nx <- c(1,2,3); x[x > 1]", options:["A) 1 2 3","B) 2 3","C) TRUE FALSE","D) Error"], answer:1 },
+      { level:"advanced", text:"Which function trains models in the caret package?", options:["A) fit()","B) model()","C) train()","D) learn()"], answer:2 },
+      { level:"advanced", text:"What does sapply() return compared to lapply()?", options:["A) A list always","B) A simplified result (vector/matrix) where possible","C) A data frame","D) Nothing different"], answer:1 },
+      { level:"advanced", text:"Which function is used for string manipulation in the stringr package?", options:["A) str_detect()","B) strsplit()","C) grep()","D) gsub()"], answer:0 },
+      { level:"advanced", text:"What does set.seed() do?", options:["A) Resets R session","B) Sets reproducible random number generation","C) Seeds a database","D) Initializes a vector"], answer:1 },
+      { level:"advanced", text:"Which R package is used to build interactive web apps?", options:["A) ggplot2","B) shiny","C) dplyr","D) tidyr"], answer:1 },
+      { level:"advanced", text:"What is environment in R?", options:["A) The OS running R","B) A collection of bindings mapping names to objects","C) A package namespace","D) A data frame column"], answer:1 },
+      { level:"advanced", text:"Which function computes a linear regression model in R?", options:["A) regression()","B) glm()","C) lm()","D) linearfit()"], answer:2 }
+    ]
+  },
+  js: {
+    name: "JavaScript",
+    questions: [
+      { level:"beginner", text:"JavaScript is a ____ language.", options:["A) Compiled","B) Interpreted / JIT compiled","C) Assembly","D) Machine code"], answer:1 },
+      { level:"beginner", text:"Which keyword declares a block-scoped variable?", options:["A) var","B) let","C) static","D) define"], answer:1 },
+      { level:"beginner", text:"Which operator checks value AND type equality?", options:["A) ==","B) =","C) ===","D) !="], answer:2 },
+      { level:"beginner", text:"What is the output?\nconsole.log(typeof null)", options:["A) null","B) undefined","C) object","D) string"], answer:2 },
+      { level:"beginner", text:"Which function parses a string into an integer?", options:["A) toInt()","B) parseInt()","C) Number.int()","D) int()"], answer:1 },
+      { level:"beginner", text:"Which symbol is used for single-line comments?", options:["A) #","B) --","C) //","D) /* */"], answer:2 },
+      { level:"beginner", text:"Which method adds an element to the end of an array?", options:["A) append()","B) add()","C) push()","D) insert()"], answer:2 },
+      { level:"beginner", text:"Which keyword declares a constant?", options:["A) final","B) const","C) fixed","D) let"], answer:1 },
+
+      { level:"intermediate", text:"What is the output?\nconsole.log(0.1 + 0.2 === 0.3)", options:["A) true","B) false","C) undefined","D) Error"], answer:1 },
+      { level:"intermediate", text:"What does DOM stand for?", options:["A) Data Object Model","B) Document Object Model","C) Display Object Model","D) Dynamic Object Module"], answer:1 },
+      { level:"intermediate", text:"Which method selects the first matching CSS element?", options:["A) getElementById()","B) getElement()","C) querySelector()","D) findElement()"], answer:2 },
+      { level:"intermediate", text:"What is event bubbling?", options:["A) Event triggers on parent only","B) Event moves from child up to parent","C) Event moves from parent down to child","D) Event cancels itself"], answer:1 },
+      { level:"intermediate", text:"Which method converts an object to a JSON string?", options:["A) JSON.parse()","B) JSON.toObject()","C) JSON.stringify()","D) JSON.convert()"], answer:2 },
+      { level:"intermediate", text:"Which keyword is used to handle async errors?", options:["A) await","B) async","C) try...catch","D) promise"], answer:2 },
+      { level:"intermediate", text:"What does Array.prototype.map() return?", options:["A) The same array modified","B) A new array with transformed elements","C) undefined","D) A boolean"], answer:1 },
+      { level:"intermediate", text:"Which statement about 'let' and 'var' is correct?", options:["A) Both are block-scoped","B) var is block-scoped, let is function-scoped","C) let is block-scoped, var is function-scoped","D) No difference"], answer:2 },
+      { level:"intermediate", text:"What is a Promise?", options:["A) A synchronous value","B) An object representing eventual completion or failure of an async operation","C) A loop construct","D) A class method"], answer:1 },
+
+      { level:"advanced", text:"What is a JavaScript closure?", options:["A) A function with access to its outer scope even after that scope has returned","B) A loop","C) A class method","D) A DOM event"], answer:0 },
+      { level:"advanced", text:"What is the output?\nconst obj = {a:1}; const copy = obj; copy.a = 99; console.log(obj.a)", options:["A) 1","B) 99","C) undefined","D) Error"], answer:1 },
+      { level:"advanced", text:"Which array method stops iterating and returns a value immediately?", options:["A) forEach()","B) map()","C) find()","D) filter()"], answer:2 },
+      { level:"advanced", text:"What is the output?\nconsole.log([] + [])", options:["A) []","B) 0","C) \"\"","D) Error"], answer:2 },
+      { level:"advanced", text:"What does the 'this' keyword refer to in an arrow function?", options:["A) The arrow function itself","B) The surrounding lexical context","C) window always","D) undefined always"], answer:1 },
+      { level:"advanced", text:"What is prototype chaining?", options:["A) Linking CSS classes","B) Mechanism by which objects inherit properties via __proto__ links","C) Array iteration","D) DOM traversal"], answer:1 },
+      { level:"advanced", text:"Which method makes a shallow copy of an object?", options:["A) Object.clone()","B) Object.assign()","C) Object.copy()","D) JSON.parse()"], answer:1 },
+      { level:"advanced", text:"What is the Event Loop?", options:["A) A CSS animation loop","B) Mechanism that allows JS to perform non-blocking async operations","C) A for loop over DOM events","D) A Promise method"], answer:1 }
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let currentSubject = null;
+let currentQuestions = [];
+let currentIndex = 0;
+let scores = { beginner: 0, intermediate: 0, advanced: 0 };
+let answered = false;
+
+// ─────────────────────────────────────────────
+// FUNCTIONS
+// ─────────────────────────────────────────────
+
+function startQuiz(subject) {
+  currentSubject = subject;
+  currentQuestions = QUIZZES[subject].questions;
+  currentIndex = 0;
+  scores = { beginner: 0, intermediate: 0, advanced: 0 };
+
+  document.getElementById('subjectScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  document.getElementById('quizSubjectLabel').textContent = QUIZZES[subject].name;
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+
+  document.getElementById('quizProgressText').textContent = `Q${currentIndex + 1} of ${total}`;
+  document.getElementById('progressFill').style.width = `${((currentIndex) / total) * 100}%`;
+  document.getElementById('questionNum').textContent = `Question ${currentIndex + 1}`;
+
+  // Level tag
+  const tag = document.getElementById('levelTag');
+  tag.textContent = q.level.charAt(0).toUpperCase() + q.level.slice(1);
+  tag.className = 'level-tag ' + q.level;
+
+  // Split out code blocks cleanly from string lines
+  const codeEl = document.getElementById('codeBlock');
+  if (q.text.includes('\n')) {
+    const parts = q.text.split('\n');
+    document.getElementById('questionText').textContent = parts[0];
+    codeEl.textContent = parts.slice(1).join('\n');
+    codeEl.style.display = 'block';
+  } else {
+    document.getElementById('questionText').textContent = q.text;
+    codeEl.style.display = 'none';
+  }
+
+  // Options
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    const text = opt.replace(/^[A-D]\)\s*/, '');
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${text}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    grid.appendChild(btn);
+  });
+
+  // Hide feedback & next
+  const fb = document.getElementById('feedbackBar');
+  fb.style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(selectedIndex, clickedBtn) {
+  if (answered) return;
+  answered = true;
+
+  const q = currentQuestions[currentIndex];
+  const correct = q.answer;
+  const allBtns = document.querySelectorAll('.option-btn');
+
+  allBtns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('reveal-correct');
+  });
+
+  const fb = document.getElementById('feedbackBar');
+
+  if (selectedIndex === correct) {
+    clickedBtn.classList.add('correct');
+    scores[q.level]++;
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback-bar correct';
+  } else {
+    clickedBtn.classList.add('wrong');
+    const correctText = q.options[correct].replace(/^[A-D]\)\s*/, '');
+    fb.textContent = `✗ Incorrect. Correct answer: ${correctText}`;
+    fb.className = 'feedback-bar wrong';
+  }
+
+  fb.style.display = 'block';
+  document.getElementById('nextBtn').style.display = 'block';
+  const isLast = currentIndex === currentQuestions.length - 1;
+  document.getElementById('nextBtn').textContent = isLast ? 'See My Results →' : 'Next Question →';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  const total = currentQuestions.length;
+  const totalScore = scores.beginner + scores.intermediate + scores.advanced;
+
+  const bMax = currentQuestions.filter(q => q.level === 'beginner').length;
+  const iMax = currentQuestions.filter(q => q.level === 'intermediate').length;
+  const aMax = currentQuestions.filter(q => q.level === 'advanced').length;
+
+  const bPct = bMax > 0 ? scores.beginner / bMax : 0;
+  const iPct = iMax > 0 ? scores.intermediate / iMax : 0;
+  const aPct = aMax > 0 ? scores.advanced / aMax : 0;
+
+  let level, emoji, desc;
+
+  if (aPct >= 0.5 && iPct >= 0.5) {
+    level = 'advanced';
+    emoji = '<i class="ti ti-rocket" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>';
+    desc = "You clearly know your stuff! You're ready for the Advanced course — skip the basics and dive straight into complex topics, projects, and real-world challenges.";
+  } else if (iPct >= 0.5 || (bPct >= 0.67 && iPct >= 0.33)) {
+    level = 'intermediate';
+    emoji = '<i class="ti ti-bolt" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>';
+    desc = "You have a solid foundation! The Intermediate course is perfect for you — it'll reinforce what you know and push you into more challenging concepts.";
+  } else {
+    level = 'beginner';
+    emoji = '<i class="ti ti-plant" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>';
+    desc = "No worries — everyone starts somewhere! The Beginner course will give you a strong foundation with step-by-step guidance from the ground up.";
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultLevelName').textContent = level.charAt(0).toUpperCase() + level.slice(1) + ' Level';
+  document.getElementById('resultLevelName').className = 'result-level-name ' + level;
+  document.getElementById('resultSubject').textContent = QUIZZES[currentSubject].name;
+  document.getElementById('scoreDisplay').textContent = `${totalScore}/${total}`;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('bdBeginner').textContent = `${scores.beginner}/${bMax}`;
+  document.getElementById('bdIntermediate').textContent = `${scores.intermediate}/${iMax}`;
+  document.getElementById('bdAdvanced').textContent = `${scores.advanced}/${aMax}`;
+
+  // ── SAVE TO FIREBASE ──
+  const pct = Math.round((totalScore / total) * 100);
+  saveScoreToFirebase(currentSubject, totalScore, total, pct, level);
+}
+
+function retryQuiz() {
+  startQuiz(currentSubject);
+}
+
+function backToSubjects() {
+  document.getElementById('resultScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('subjectScreen').style.display = 'block';
+  document.getElementById('subjectScreen').classList.add('screen-transition');
+}
+</script>
+
+<!-- FIREBASE SCORE SAVING -->
+<script src="js/ish-config.js"></script>
+<script type="module">
+import { app } from "/js/firebase.js";
+import { auth, writeSession, apiFetch } from "/js/auth.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+
+
+const db = getFirestore(app);
+
+let currentUser = null;
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+  // Show login prompt on result screen if not logged in
+  const loginNote = document.getElementById('loginSaveNote');
+  if (loginNote) loginNote.style.display = user ? 'none' : 'flex';
+});
+
+window.saveScoreToFirebase = async function(subject, score, total, pct, level) {
+  // Show login note if not logged in
+  const loginNote = document.getElementById('loginSaveNote');
+
+  if (!currentUser) {
+    if (loginNote) loginNote.style.display = 'flex';
+    return;
+  }
+
+  if (loginNote) loginNote.style.display = 'none';
+
+  try {
+    const userRef = doc(db, 'users', currentUser.uid);
+    const snap = await getDoc(userRef);
+    const existing = snap.exists() ? snap.data() : {};
+    const existingScores = existing.scores || {};
+    const prevPct = existingScores[subject]?.pct || 0;
+
+    // Only update if new score is better
+    const isBetter = pct > prevPct;
+    const isNew = !existingScores[subject];
+    const isPerfect = pct === 100;
+
+    // XP is awarded by the server (/api/award-xp); the browser never writes xp.
+
+    // Build updated scores
+    // Keep the best attempt (a worse retake no longer overwrites it).
+    const updatedScores = {
+      ...existingScores,
+      [subject]: (isNew || isBetter)
+        ? { score, total, pct, level, updatedAt: new Date().toISOString() }
+        : existingScores[subject]
+    };
+
+    // Build badges
+    const badges = existing.badges || ['hello_world'];
+    if (!badges.includes('first_quiz')) badges.push('first_quiz');
+    if (isPerfect) {
+      const perfectBadges = { c:'c_master', java:'java_hero', python:'python_pro', cpp:'c_master', r:'data_scientist', js:'bug_hunter' };
+      const badge = perfectBadges[subject];
+      if (badge && !badges.includes(badge)) badges.push(badge);
+    }
+
+    // 1) Make sure the profile exists (welcome XP only; the browser never writes any other xp).
+    if (!snap.exists()) {
+      await setDoc(userRef, {
+        name: currentUser.displayName || currentUser.email.split('@')[0],
+        email: currentUser.email,
+        xp: 100,
+        quizzesDone: 0,
+        joinedAt: new Date().toISOString()
+      });
+    }
+
+    // 2) Ask the server what this result is worth. It pays each reward once and ignores repeats.
+    //    This happens BEFORE the score below is saved, so the server's own records stay authoritative.
+    let xpEarned = 0;
+    try {
+      const res = await apiFetch('/api/award-xp', { method: 'POST', body: { type: 'quiz', subject, score, total } });
+      if (res.ok) xpEarned = (await res.json()).awarded || 0;
+    } catch (e) { console.log('XP award failed:', e); }
+
+    // 3) Save the score, badges and quiz counter.
+    await updateDoc(userRef, {
+      scores: updatedScores,
+      badges,
+      quizzesDone: increment(isNew ? 1 : 0)
+    });
+
+    // Update localStorage session
+    const session = JSON.parse(localStorage.getItem('ish_session') || '{}');
+    writeSession({ ...session, xp: (session.xp || 0) + xpEarned });
+
+    // Show XP toast on result screen
+    if (xpEarned > 0) {
+      showXPToast(xpEarned, isPerfect);
+    }
+
+  } catch(e) {
+    console.log('Score save error:', e);
+  }
+};
+
+function showXPToast(xp, isPerfect) {
+  // Create toast if not exists
+  let toast = document.getElementById('xpToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'xpToast';
+    toast.style.cssText = `
+      position:fixed;bottom:32px;right:32px;
+      background:#0a0a14;border:1px solid rgba(200,241,53,0.4);
+      border-radius:14px;padding:16px 22px;
+      font-family:'JetBrains Mono',monospace;font-size:13px;
+      color:#c8f135;z-index:9997;
+      transform:translateY(100px);opacity:0;
+      transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
+      display:flex;align-items:center;gap:10px;
+      box-shadow:0 8px 32px rgba(200,241,53,0.15);
+    `;
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = `<i class="ti ti-bolt" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> +${xp} XP earned!${isPerfect ? ' <i class="ti ti-trophy" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> Perfect score!' : ''}`;
+  toast.style.transform = 'translateY(0)';
+  toast.style.opacity = '1';
+  setTimeout(() => {
+    toast.style.transform = 'translateY(100px)';
+    toast.style.opacity = '0';
+  }, 4000);
+}
+</script>
+
+<!-- Custom Cursor Blocks -->
+<div style="width:10px;height:10px;background:#c8f135;border-radius:50%;position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:difference;transition:transform 0.15s ease;" id="cur"></div>
+<div style="width:36px;height:36px;border:1px solid #c8f135;border-radius:50%;position:fixed;pointer-events:none;z-index:9998;opacity:0.5;transition:all 0.2s ease;" id="curR"></div>
+
+<script>
+const c = document.getElementById('cur');
+const r = document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; 
+  my = e.clientY;
+});
+
+(function anim(){
+  if (c && r) {
+    c.style.left = (mx - 5) + 'px'; 
+    c.style.top = (my - 5) + 'px';
+    rx += (mx - rx) * 0.12; 
+    ry += (my - ry) * 0.12;
+    r.style.left = (rx - 18) + 'px'; 
+    r.style.top = (ry - 18) + 'px';
+  }
+  requestAnimationFrame(anim);
+})();
+
+document.addEventListener('mouseover', e => {
+  if (c && e.target.closest('a, button, .subject-card')) {
+    c.style.transform = 'scale(2)';
+  }
+});
+
+document.addEventListener('mouseout', e => {
+  if (c && e.target.closest('a, button, .subject-card')) {
+    c.style.transform = 'scale(1)';
+  }
+});
+</script>
+<script src="js/ish-cursor-guard.js" defer></script>
+<script src="js/ish-a11y.js" defer></script>
+<nav class="ish-legal" aria-label="Legal" style="text-align:center;padding:18px 16px 28px;font:12px/1.8 'DM Sans',system-ui,sans-serif;color:#6b6b80;">
+  <a href="privacypolicy.html" style="color:#9494a8;margin:0 8px;">Privacy policy</a>
+  <a href="terms.html" style="color:#9494a8;margin:0 8px;">Terms of service</a>
+  <a href="refunds.html" style="color:#9494a8;margin:0 8px;">Refund policy</a>
+  <a href="#" onclick="if(window.ishOpenConsent){ishOpenConsent();}return false;" style="color:#9494a8;margin:0 8px;">Cookie settings</a>
+</nav>
+<script src="js/ish-consent.js" defer></script>
+</body>
+</html>

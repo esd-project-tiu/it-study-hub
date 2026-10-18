@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <meta charset="UTF-8">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="shortcut icon" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#05050a">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Dashboard — IT Study Hub</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/global.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/hud.css">
+</head>
+<body class="hud">
+
+<nav>
+  <a href="index.html" class="nav-logo">IT <span>STUDY</span> HUB</a>
+  <div class="nav-right">
+    <span class="nav-tier-pill" id="navTierPill"></span>
+    <span class="nav-user" id="navUserLabel" style="display:none;font-family:var(--ff-mono);font-size:11px;color:var(--muted2);letter-spacing:0.05em;"></span>
+    <a href="index.html" class="nav-back">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back Home
+    </a>
+  </div>
+</nav>
+
+
+<!-- AUTH LOADER — shown while Firebase resolves, hidden once auth state known -->
+<div id="authLoader">
+  <div class="loader-ring"></div>
+</div>
+
+<!-- NOT LOGGED IN -->
+<div id="gateScreen">
+  <div class="gate-card">
+    <div class="gate-icon"><i class="ti ti-lock-password" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i></div>
+    <div class="gate-title">Members Only</div>
+    <div class="gate-sub">Create a free account or sign in to see your personal dashboard, leaderboard rank and quiz scores.</div>
+    <a href="Login.html" class="btn-lime">Sign In / Create Account →</a>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashScreen">
+  <div class="hud-main">
+
+    <!-- ADMIN COMMAND STRIP (only shown for tier-admin via CSS) -->
+    <div class="admin-strip" id="adminStrip">
+      <div class="admin-tile" onclick="window.location='admin-users.html'">
+        <div class="admin-tile-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4c6a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="M19 8v6M22 11h-6" stroke="#ff9fb0" stroke-width="1.2"/></svg>
+        </div>
+        <div class="admin-tile-label">Manage</div>
+        <div class="admin-tile-title">All Users</div>
+      </div>
+      <div class="admin-tile" onclick="window.location='admin-content.html'">
+        <div class="admin-tile-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4c6a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+        </div>
+        <div class="admin-tile-label">Edit</div>
+        <div class="admin-tile-title">Course Content</div>
+      </div>
+      <div class="admin-tile" onclick="window.location='admin-analytics.html'">
+        <div class="admin-tile-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4c6a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 17V13M11 17V9M15 17V11M19 17V7" stroke-width="1.6"/></svg>
+        </div>
+        <div class="admin-tile-label">View</div>
+        <div class="admin-tile-title">Platform Analytics</div>
+      </div>
+      <div class="admin-tile" onclick="window.location='admin-badges.html'">
+        <div class="admin-tile-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4c6a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6Z"/></svg>
+        </div>
+        <div class="admin-tile-label">Award</div>
+        <div class="admin-tile-title">Badges &amp; XP</div>
+      </div>
+    </div>
+
+    <!-- PREMIUM EXCLUSIVE PANEL (injected by JS for premium/elite) -->
+    <div id="premiumPanel" class="span-12" style="display:none;"></div>
+
+    <!-- HERO -->
+    <section class="hud-panel span-8 fade-up">
+      <div class="hud-label">Global // Command_Center <span class="hud-label-r">Season <b>01</b></span></div>
+      <h1 class="hud-title">Hey, <em id="welcomeName">there</em></h1>
+      <p class="hud-sub" id="welcomeSub">Loading your personalized dashboard...</p>
+
+      <div class="hud-chips">
+        <span class="hud-chip a"><i class="ti ti-trophy" aria-hidden="true"></i> Global rank <b id="wRank">#—</b></span>
+        <span class="hud-chip cyan"><i class="ti ti-bolt" aria-hidden="true"></i> Total XP <b id="wXP">0</b></span>
+        <span class="hud-chip a" id="adminChip" style="display:none;"><i class="ti ti-star-filled" aria-hidden="true"></i> Admin access</span>
+        <span class="hud-chip gold" id="premiumChip" style="display:none;"><i class="ti ti-bolt" aria-hidden="true"></i> <span id="premiumChipLabel">Premium</span></span>
+      </div>
+
+      <div class="hud-stats">
+        <div><div class="hud-stat-val" id="sbRank">#—</div><div class="hud-stat-lbl">Global rank</div></div>
+        <div><div class="hud-stat-val cyan" id="sbXP">0</div><div class="hud-stat-lbl">Total XP</div></div>
+        <div><div class="hud-stat-val white" id="sbLevel">1</div><div class="hud-stat-lbl">Level</div></div>
+        <div><div class="hud-stat-val" id="sbQuizzes">0</div><div class="hud-stat-lbl">Quizzes done</div></div>
+        <div><div class="hud-stat-val gold" id="sbBest">—</div><div class="hud-stat-lbl">Best score</div></div>
+      </div>
+    </section>
+
+    <!-- OPERATIVE / RADAR -->
+    <aside class="hud-panel hud-radar-cell span-4 fade-up">
+      <div class="hud-label" style="align-self:flex-start;">Uplink // Student_ID</div>
+      <div class="hud-radar" aria-hidden="true">
+        <i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="ring r4"></i><i class="ring r5"></i>
+        <i class="sweep"></i>
+        <div class="hud-core" id="sbAvatar">?</div>
+      </div>
+      <div class="hud-id-name" id="sbName">Loading...</div>
+      <div class="hud-id-mail" id="sbEmail"></div>
+
+      <div class="hud-id-badges">
+        <!-- ADMIN SVG badge -->
+        <div class="admin-badge" id="sbAdminBadge" style="display:none;">
+          <svg class="badge-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 2 L26 9 L26 17 Q26 23 14 26 Q2 23 2 17 L2 9 Z" fill="rgba(255,76,106,0.12)" stroke="#ff4c6a" stroke-width="1.2"/>
+            <path d="M14 7 L20 10.5 L20 16 Q20 20 14 22 Q8 20 8 16 L8 10.5 Z" fill="none" stroke="rgba(255,76,106,0.3)" stroke-width="0.5"/>
+            <rect x="7" y="17" width="14" height="3" rx="1" fill="#ff4c6a"/>
+            <polygon points="7,17 9.5,8 11.5,14 14,6 16.5,14 18.5,8 21,17" fill="#ff4c6a"/>
+            <circle cx="7" cy="18.5" r="1.5" fill="#ffb3bf"/>
+            <circle cx="14" cy="18.5" r="1.5" fill="#ffb3bf"/>
+            <circle cx="21" cy="18.5" r="1.5" fill="#ffb3bf"/>
+            <circle cx="14" cy="6" r="2" fill="white" opacity="0.9"/>
+          </svg>
+          <span class="badge-label-text">Admin<br><span style="font-size:9px;opacity:0.7;letter-spacing:0.08em;">Full Access</span></span>
+        </div>
+
+        <!-- PREMIUM SVG badge -->
+        <div id="sbPremiumBadge" class="badge-premium" style="display:none;">
+          <svg class="badge-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="14,1 17.5,10.5 27,10.5 19.5,16.5 22.5,26 14,20.5 5.5,26 8.5,16.5 1,10.5 10.5,10.5" fill="rgba(247,201,72,0.15)" stroke="#f7c948" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M14 6 L10 18 L13 18 L10 23 L19 13 L15 13 Z" fill="#f7c948"/>
+          </svg>
+          <span class="badge-label-text">Premium<br><span style="font-size:9px;opacity:0.7;letter-spacing:0.08em;"><i class="ti ti-bolt" aria-hidden="true" style="font-size:12px;vertical-align:-1px;"></i> Active</span></span>
+        </div>
+
+        <!-- ELITE SVG badge -->
+        <div id="sbEliteBadge" class="badge-elite" style="display:none;">
+          <svg class="badge-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="14" cy="14" r="12" fill="rgba(232,180,255,0.1)" stroke="#e8b4ff" stroke-width="1" stroke-dasharray="3 2"/>
+            <circle cx="14" cy="14" r="8" fill="rgba(232,180,255,0.08)" stroke="rgba(232,180,255,0.35)" stroke-width="0.5"/>
+            <polygon points="14,6 16.5,11.5 22,11.5 17.5,15 19.5,21 14,17.5 8.5,21 10.5,15 6,11.5 11.5,11.5" fill="#e8b4ff" opacity="0.9"/>
+            <circle cx="14" cy="2" r="1.5" fill="#e8b4ff"/>
+            <circle cx="14" cy="26" r="1.5" fill="#e8b4ff"/>
+            <circle cx="2" cy="14" r="1.2" fill="#e8b4ff" opacity="0.7"/>
+            <circle cx="26" cy="14" r="1.2" fill="#e8b4ff" opacity="0.7"/>
+          </svg>
+          <span class="badge-label-text">Elite<br><span style="font-size:9px;opacity:0.7;letter-spacing:0.08em;"><span style="font-size:10px;opacity:0.6;">◆</span> Member</span></span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px;">
+        <a href="profile.html" class="hud-btn"><i class="ti ti-user-scan" aria-hidden="true"></i> My profile</a>
+        <button class="hud-btn danger" onclick="handleLogout()"><i class="ti ti-logout" aria-hidden="true"></i> Sign out</button>
+      </div>
+    </aside>
+
+    <!-- LEADERBOARD -->
+    <section class="hud-panel span-7 fade-up anim-delay-1">
+      <div class="hud-label">Network_Rankings // Top_Students <span class="hud-label-r" id="lbStatus"><span class="spinner"></span></span></div>
+      <div class="hud-lb-head"><div>Rank</div><div>Student</div><div>Level</div><div>XP</div></div>
+      <div id="lbBody">
+        <div class="hud-empty"><span class="spinner"></span> Loading rankings...</div>
+      </div>
+    </section>
+
+    <!-- SESSION LOG -->
+    <section class="hud-panel hud-term-cell span-5 fade-up anim-delay-15">
+      <div class="hud-label">Session_Log // Terminal</div>
+      <div class="hud-term" id="termFeed" role="log" aria-live="off">
+        <div class="prompt" id="termPrompt">&gt; Listening for events...<span class="hud-cursor"></span></div>
+      </div>
+    </section>
+
+    <!-- QUIZ SCORES -->
+    <section class="hud-panel span-7 fade-up anim-delay-2">
+      <div class="hud-label">Quiz_Uplinks // Performance</div>
+      <div id="scoresGrid">
+        <div class="hud-empty"><span class="spinner"></span> Loading scores...</div>
+      </div>
+    </section>
+
+    <!-- SKILL MATRIX -->
+    <section class="hud-panel span-5 fade-up anim-delay-25">
+      <div class="hud-label">Skill_Matrix // Progress</div>
+      <div id="skillSection">
+        <div class="hud-empty"><span class="spinner"></span></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- CURSOR -->
+<div style="width:10px;height:10px;background:#c8f135;border-radius:50%;position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:difference;transition:transform 0.15s ease;" id="cur"></div>
+<div style="width:36px;height:36px;border:1px solid #c8f135;border-radius:50%;position:fixed;pointer-events:none;z-index:9998;opacity:0.5;transition:all 0.2s ease;" id="curR"></div>
+
+<!-- FIREBASE -->
+<script src="js/hud-fx.js"></script>
+<script src="js/ish-safe.js"></script>
+<script src="js/ish-config.js"></script>
+<script type="module">
+import { app } from "/js/firebase.js";
+import { auth, signOutEverywhere, clearSession, mergeSession, apiFetch } from "/js/auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, orderBy, query, limit, where, getCountFromServer, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+
+// Same six courses as the profile page and the quiz data (keys match users/{uid}.scores).
+const SUBJECTS = [
+  { key:'c',          label:'C Programming', icon:'settings-2',   color:'#60a5fa' },
+  { key:'java',       label:'OOPs Java',     icon:'coffee',       color:'#f7b731' },
+  { key:'python',     label:'Python',        icon:'brand-python', color:'#43e97b' },
+  { key:'cpp',        label:'OOPs C++',      icon:'plus',         color:'#a78bfa' },
+  { key:'r',          label:'R Language',    icon:'chart-dots',   color:'#f97316' },
+  { key:'javascript', label:'JavaScript',    icon:'brand-javascript', color:'#c8f135' },
+];
+
+const db = getFirestore(app);
+
+// ── SESSION LOG (terminal panel) ──
+// Every line is a real event from this visit (sign-in, profile load, rank, counts). Nothing is invented.
+function termLog(kind, msg) {
+  const feed = document.getElementById('termFeed');
+  if (!feed) return;
+  const d = new Date();
+  const ts = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+  const line = document.createElement('div'); line.className = 't';
+  const a = document.createElement('span'); a.className = 'ts'; a.textContent = '[' + ts + ']';
+  const b = document.createElement('span'); b.className = 'k-' + kind; b.textContent = ({ sys:'SYS', data:'DATA', warn:'WARN' })[kind] + ': ';
+  line.append(a, b, document.createTextNode(msg));
+  feed.insertBefore(line, document.getElementById('termPrompt'));
+  feed.scrollTop = feed.scrollHeight;
+}
+const levelOf = (xp) => Math.floor((xp || 0) / 500) + 1;
+
+// ── INSTANT SESSION PRE-CHECK (eliminates flicker) ──
+// If localStorage has a session, pre-show dashboard immediately
+// Firebase will verify and correct if needed
+(function() {
+  try {
+    const s = JSON.parse(localStorage.getItem('ish_session') || 'null');
+    if (s && s.email) {
+      document.getElementById('authLoader').style.display = 'none';
+      document.getElementById('dashScreen').style.display = 'block';
+      // Pre-fill name so nav doesn't flash empty
+      const navLabel = document.getElementById('navUserLabel');
+      if (navLabel && s.name) {
+        navLabel.textContent = (s.name.split(' ')[0] || s.email.split('@')[0]).toUpperCase();
+        navLabel.style.display = 'block';
+      }
+    }
+  } catch(_) {}
+})();
+
+// ── AUTH STATE ──
+onAuthStateChanged(auth, async (user) => {
+  // Always hide loader first
+  document.getElementById('authLoader').style.display = 'none';
+
+  if (!user) {
+    // Clear any stale session
+    clearSession();
+    document.getElementById('gateScreen').style.display = 'flex';
+    document.getElementById('dashScreen').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('gateScreen').style.display = 'none';
+  document.getElementById('dashScreen').style.display = 'block';
+
+  let isAdmin = false;   // decided by users/{uid}.role below; that field is set only in the Firebase console
+  const name = user.displayName || user.email.split('@')[0];
+  const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+  // Update nav
+  const navLabel = document.getElementById('navUserLabel');
+  navLabel.textContent = name.split(' ')[0].toUpperCase();
+  navLabel.style.display = 'block';
+
+  // Operative card
+  document.getElementById('sbAvatar').textContent = initials;
+  document.getElementById('sbName').textContent = name;
+  document.getElementById('sbEmail').textContent = user.email;
+  const photo = window.safeImgUrl && window.safeImgUrl(user.photoURL);
+  if (photo) {
+    const img = document.createElement('img');
+    img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = photo;
+    img.onerror = () => { document.getElementById('sbAvatar').textContent = initials; };
+    const core = document.getElementById('sbAvatar'); core.textContent = ''; core.appendChild(img);
+  }
+
+  // Welcome
+  document.getElementById('welcomeName').textContent = name.split(' ')[0];
+  termLog('sys', 'Session verified for ' + name.split(' ')[0] + '.');
+
+  // Get or create user doc in Firestore
+  const userRef = doc(db, 'users', user.uid);
+  let userData = {};
+  try {
+    const snap = await getDoc(userRef);
+    if (snap.exists()) {
+      userData = snap.data();
+    } else {
+      // First time — create user doc
+      const now = new Date();
+      const earnedBadges = ['hello_world'];
+      if (isAdmin) earnedBadges.push('admin_star');
+      if (now.getHours() >= 0 && now.getHours() < 5) earnedBadges.push('night_owl');
+      userData = {
+        name, email: user.email,
+        xp: 100,          // welcome XP; Firestore rules reject anything higher
+        quizzesDone: 0,
+        scores: {},
+        badges: earnedBadges,
+        joinedAt: serverTimestamp()
+      };
+      await setDoc(userRef, userData);
+    }
+  } catch(e) {
+    console.warn('Firestore profile read/create was refused:', e);
+    termLog('warn', 'Profile read failed. Retrying through the server.');
+    userData = { name, email: user.email, xp: 100, quizzesDone:0, scores:{}, badges:['hello_world'] };
+    // The Worker creates a missing profile with its own credentials (and works out institution access from it).
+    // Try the read once more so this page shows the real profile instead of the temporary one.
+    try {
+      const r = await apiFetch('/api/access');
+      if (r.ok) { const again = await getDoc(userRef); if (again.exists()) userData = again.data(); }
+    } catch(e2) { /* keep the temporary data; nothing is granted from it */ }
+  }
+
+  // Admin = the "role" field on my profile (set only in the Firebase console). This only drives what the
+  // page shows; Firestore rules and the Worker are what actually grant admin powers.
+  isAdmin = userData.role === 'admin';
+  if (isAdmin) {
+    document.getElementById('sbAdminBadge').style.display = 'inline-block';
+    document.getElementById('adminChip').style.display = 'inline-flex';
+  }
+  try {   // remembered for the nav dropdown on other pages (cosmetic)
+    mergeSession({ isAdmin });
+  } catch(e) {}
+
+  // Keep my public leaderboard entry fresh (name, XP, photo). Once per session.
+  if (window.ishSyncProfile) window.ishSyncProfile(user);
+
+  // ── TIER THEMING ──
+  const planRaw = userData.plan || '';
+  const expRaw = userData.planExpiresAt;
+  const planExp = expRaw ? (typeof expRaw.toDate === 'function' ? expRaw.toDate() : new Date(expRaw)) : null;
+  const planActive = !planExp || planExp.getTime() > Date.now();   // an expired plan gets no premium look
+  const plan = planActive ? planRaw : '';
+  const isElite = plan === 'elite';
+  const isPro   = plan === 'pro' || plan === 'basic';
+  const tierPill = document.getElementById('navTierPill');
+
+  const SVG_CROWN = `<svg width="13" height="13" viewBox="0 0 28 28" fill="none" class="va-neg1" aria-hidden="true"><path d="M14 2 L26 9 L26 17 Q26 23 14 26 Q2 23 2 17 L2 9 Z" fill="rgba(255,76,106,0.2)" stroke="#ff4c6a" stroke-width="1.5"/><rect x="7" y="17" width="14" height="3" rx="1" fill="#ff4c6a"/><polygon points="7,17 9.5,8 11.5,14 14,6 16.5,14 18.5,8 21,17" fill="#ff4c6a"/><circle cx="14" cy="6" r="2" fill="white" opacity="0.9"/></svg>`;
+  const SVG_BOLT  = `<svg width="13" height="13" viewBox="0 0 28 28" fill="none" class="va-neg1" aria-hidden="true"><polygon points="14,1 17.5,10.5 27,10.5 19.5,16.5 22.5,26 14,20.5 5.5,26 8.5,16.5 1,10.5 10.5,10.5" fill="rgba(247,201,72,0.2)" stroke="#f7c948" stroke-width="1.2"/><path d="M14 6 L10 18 L13 18 L10 23 L19 13 L15 13 Z" fill="#f7c948"/></svg>`;
+  const SVG_GEM   = `<svg width="13" height="13" viewBox="0 0 28 28" fill="none" class="va-neg1" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="rgba(232,180,255,0.1)" stroke="#e8b4ff" stroke-width="1" stroke-dasharray="3 2"/><polygon points="14,6 16.5,11.5 22,11.5 17.5,15 19.5,21 14,17.5 8.5,21 10.5,15 6,11.5 11.5,11.5" fill="#e8b4ff" opacity="0.9"/></svg>`;
+
+  if (isAdmin) {
+    document.body.classList.add('tier-admin');
+    tierPill.innerHTML = SVG_CROWN + ' Admin';
+  } else if (isElite) {
+    document.body.classList.add('tier-elite');
+    tierPill.innerHTML = SVG_GEM + ' Elite';
+  } else if (isPro) {
+    document.body.classList.add('tier-premium');
+    tierPill.innerHTML = SVG_BOLT + ' Premium';
+  }
+
+  // ── MEMBER PASS (premium / elite only) ──
+  if (!isAdmin && (isPro || isElite) && window.hudPassStage) {
+    const fmt = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    const planName = isElite ? 'Elite' : plan === 'basic' ? 'Starter' : 'Pro';
+    const validity = !planExp ? 'Lifetime' : fmt(planExp);
+    window.__pass = window.hudPassStage(document.getElementById('premiumPanel'), {
+      tier: isElite ? 'elite' : 'premium', name, planName, validity,
+      xp: (userData.xp || 0).toLocaleString(), level: String(levelOf(userData.xp)),
+      title: isElite ? 'Your Elite privileges are active' : 'Your Premium plan is active',
+      desc: isElite
+        ? 'Unlimited access to every course and module, priority support, early-feature previews and the exclusive Elite leaderboard.'
+        : 'Every premium module and quiz is unlocked for you' + (planExp ? ' until ' + fmt(planExp) + '.' : '.'),
+      links: [{ href: 'courses.html', label: 'Open courses →', primary: true }].concat(isElite ? [] : [{ href: 'premium.html', label: 'Upgrade to Elite' }])
+    });
+    termLog('sys', (isElite ? 'Elite' : 'Premium') + ' pass verified. Welcome back.');
+  }
+
+  // ── RENDER DASHBOARD ──
+  renderStats(userData, isAdmin);
+  renderScores(userData.scores || {});
+  renderSkills(userData.scores || {});
+  const xpNow = userData.xp || 0;
+  termLog('data', 'Profile loaded: ' + xpNow.toLocaleString() + ' XP · Level ' + levelOf(xpNow) + '.');
+  await renderLeaderboard(user.uid, xpNow);
+
+  // Log a line about the scores and badges so the feed reflects the student's real progress
+  const scoreEntries = SUBJECTS.filter(s => (userData.scores || {})[s.key]);
+  if (scoreEntries.length) {
+    const top = scoreEntries.reduce((a, b) => num(userData.scores[b.key].pct) > num(userData.scores[a.key].pct) ? b : a);
+    termLog('data', 'Best subject: ' + top.label + ' at ' + num(userData.scores[top.key].pct) + '%.');
+  } else {
+    termLog('sys', 'No quizzes taken yet. Take a placement quiz to earn XP.');
+  }
+  if (userData.streak) termLog('data', 'Study streak: ' + userData.streak + ' day' + (userData.streak > 1 ? 's' : '') + '.');
+
+  // Welcome message
+  const quizCount = Object.keys(userData.scores || {}).length;
+  let sub = isAdmin
+    ? "You have full admin access. All premium content is unlocked across the platform."
+    : quizCount === 0
+    ? "You haven't taken any quizzes yet. Take a placement quiz to earn XP and unlock your rank!"
+    : `You've completed ${quizCount} quiz${quizCount>1?'zes':''}. Keep going to climb the leaderboard!`;
+  document.getElementById('welcomeSub').textContent = sub;
+});
+
+// ── STATS ──
+function renderStats(data, isAdmin) {
+  const xp = data.xp || 0;
+  const quizzes = data.quizzesDone || 0;
+  const scores = data.scores || {};
+  const best = Object.values(scores).length > 0
+    ? Math.max(...Object.values(scores).map(s => num(s.pct))) + '%'
+    : '—';
+  document.getElementById('sbXP').textContent = xp.toLocaleString();
+  document.getElementById('sbLevel').textContent = levelOf(xp);
+  document.getElementById('sbQuizzes').textContent = quizzes;
+  document.getElementById('sbBest').textContent = best;
+  document.getElementById('wXP').textContent = xp.toLocaleString();
+
+  // ── Premium badge indicators ──
+  const plan = data.plan || '';
+  const isElite = plan === 'elite';
+  const isPro   = plan === 'pro' || plan === 'basic';
+  const pc = document.getElementById('premiumChip');
+  if (isAdmin) {
+    // Admin gets its own badge; no extra premium badge needed
+  } else if (isElite) {
+    document.getElementById('sbEliteBadge').style.display = 'block';
+    pc.style.display = 'inline-flex';
+    pc.className = 'hud-chip purple';
+    pc.innerHTML = '<i class="ti ti-diamond" aria-hidden="true"></i> Elite member';
+  } else if (isPro) {
+    document.getElementById('sbPremiumBadge').style.display = 'block';
+    pc.style.display = 'inline-flex';
+    document.getElementById('premiumChipLabel').textContent = 'Premium';
+  }
+}
+
+// ── LEADERBOARD ──
+async function renderLeaderboard(myUid, myXP) {
+  try {
+    const q = query(collection(db, 'leaderboard'), orderBy('xp','desc'), limit(10));
+    const snap = await getDocs(q);
+    const users = [];
+    snap.forEach(d => users.push({ uid: d.id, ...d.data() }));
+
+    // My rank = students with more XP than me, plus one. Counted on the server; nothing is downloaded.
+    const higher = await getCountFromServer(query(collection(db, 'leaderboard'), where('xp', '>', myXP)));
+    const everyone = await getCountFromServer(collection(db, 'leaderboard'));
+    const myRank = higher.data().count + 1;
+    const total = everyone.data().count;
+
+    document.getElementById('sbRank').textContent = '#' + myRank;
+    document.getElementById('wRank').textContent = '#' + myRank;
+    if (window.__pass) window.__pass.set('rank', '#' + myRank);
+    const status = document.getElementById('lbStatus');
+    status.innerHTML = '<b>' + esc(total) + '</b> students ranked';
+    termLog('data', 'Leaderboard synced: ' + total + ' students ranked. You are #' + myRank + '.');
+
+    // Check if I'm in top 10
+    const myInTop = users.find(u => u.uid === myUid);
+    const medalColor = { 1:'#FFD700', 2:'#C0C0C0', 3:'#CD7F32' };
+
+    let html = '';
+    users.forEach((u, i) => {
+      const rank = i + 1;
+      const isMe = u.uid === myUid;
+      const rowClass = isMe ? 'hud-lb-row me' : rank <= 3 ? 'hud-lb-row top' : 'hud-lb-row';
+      const rankCell = rank <= 3
+        ? `<i class="ti ti-medal" aria-hidden="true" style="font-size:18px;color:${medalColor[rank]};"></i>`
+        : String(rank).padStart(2, '0');
+      const displayName = esc(u.name || u.email?.split('@')[0] || 'Student');
+      html += `
+        <div class="${rowClass}">
+          <div class="hud-lb-rank">${rankCell}</div>
+          <div class="hud-lb-name">${displayName}${isMe ? '<span class="hud-you">YOU</span>' : ''}</div>
+          <div class="hud-lb-lv">LV ${levelOf(u.xp)}</div>
+          <div class="hud-lb-xp">${num(u.xp).toLocaleString()} XP</div>
+        </div>`;
+    });
+
+    if (!users.length) {
+      html = '<div class="hud-empty">No students on the board yet. Be the first to take a quiz!</div>';
+    }
+
+    // Add my row if not in top 10
+    if (!myInTop) {
+      let session = {};
+      try { session = JSON.parse(localStorage.getItem('ish_session') || '{}') || {}; } catch (_) {}
+      const myName = esc(session.name || 'You');
+      html += `<div class="hud-gap">· · ·</div>
+        <div class="hud-lb-row me">
+          <div class="hud-lb-rank">${esc(myRank)}</div>
+          <div class="hud-lb-name">${myName}<span class="hud-you">YOU</span></div>
+          <div class="hud-lb-lv">LV ${levelOf(myXP)}</div>
+          <div class="hud-lb-xp">${myXP.toLocaleString()} XP</div>
+        </div>`;
+    }
+
+    document.getElementById('lbBody').innerHTML = html;
+  } catch(e) {
+    document.getElementById('lbStatus').textContent = 'OFFLINE';
+    document.getElementById('lbBody').innerHTML = '<div class="hud-empty">Could not load the leaderboard.</div>';
+    termLog('warn', 'Leaderboard unavailable right now.');
+  }
+}
+
+// ── QUIZ SCORES ──
+function renderScores(scores) {
+  const grid = document.getElementById('scoresGrid');
+  const taken = SUBJECTS.filter(s => scores[s.key]);
+  if (taken.length === 0) {
+    grid.innerHTML = `<div class="hud-empty">No quizzes taken yet.<br><a href="quiz.html">Take your first quiz →</a></div>`;
+    return;
+  }
+  grid.innerHTML = taken.map(sub => {
+    const s = scores[sub.key];
+    const pct = Math.max(0, Math.min(100, num(s.pct)));
+    const level = ['beginner','intermediate','advanced'].includes(s.level) ? s.level : 'beginner';
+    const status = pct >= 90 ? 'MASTERED' : pct >= 75 ? 'STRONG' : 'IN PROGRESS';
+    return `
+      <div class="hud-uplink" style="--c:${sub.color};">
+        <div class="hud-uplink-title"><i class="ti ti-${sub.icon}" aria-hidden="true" style="color:${sub.color};margin-right:8px;vertical-align:-2px;"></i>${sub.label}<small>${level.toUpperCase()}</small></div>
+        <div class="hud-uplink-r">
+          <div class="hud-bar"><i style="width:${pct}%;"></i></div>
+          <span style="color:${sub.color};">${pct}%</span>
+          <span class="hud-badge${pct >= 90 ? '' : ' pulse'}">[ ${status} ]</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── SKILL BREAKDOWN ──
+function renderSkills(scores) {
+  const section = document.getElementById('skillSection');
+  const groups = [
+    { label:'Low Level (C / C++)',   keys:['c','cpp'] },
+    { label:'Object Oriented (Java)', keys:['java'] },
+    { label:'Scripting (Python)',     keys:['python'] },
+    { label:'Data (R)',               keys:['r'] },
+    { label:'Web (JavaScript)',       keys:['javascript'] },
+  ].map(g => ({ ...g, pct: avgPct(scores, g.keys) }));
+  section.innerHTML = groups.map(g => {
+    const c = g.pct >= 75 ? 'var(--hud-a)' : g.pct >= 40 ? 'var(--hud-cyan)' : g.pct > 0 ? 'var(--hud-danger)' : 'var(--muted)';
+    return `
+    <div class="hud-skill" style="--c:${c};">
+      <div class="hud-skill-meta"><span>${g.label}</span><span style="color:${c};">${g.pct}%</span></div>
+      <div class="hud-skill-bar"><i style="width:${g.pct}%;"></i></div>
+    </div>`;
+  }).join('');
+}
+
+// Average of the quizzes actually taken in this group (0 when none yet).
+function avgPct(scores, keys) {
+  const vals = keys.filter(k => scores[k]).map(k => num(scores[k].pct));
+  return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+}
+
+// ── LOGOUT ──
+window.handleLogout = () => signOutEverywhere();
+</script>
+
+<script>
+const c=document.getElementById('cur'),r=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function anim(){c.style.left=(mx-5)+'px';c.style.top=(my-5)+'px';rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;r.style.left=(rx-18)+'px';r.style.top=(ry-18)+'px';requestAnimationFrame(anim);})();
+document.querySelectorAll('a,button').forEach(el=>{el.addEventListener('mouseenter',()=>c.style.transform='scale(2)');el.addEventListener('mouseleave',()=>c.style.transform='scale(1)');});
+</script>
+<script src="js/ish-sync.js"></script>
+<script src="js/ish-cursor-guard.js" defer></script>
+<script src="js/ish-a11y.js" defer></script>
+<script src="js/ish-consent.js" defer></script>
+</body>
+</html>

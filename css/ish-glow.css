@@ -1,0 +1,159 @@
+/* ═══════════════════════════════════════════════════════════════════
+   ish-glow.css — the "study passport" look for profile.html and global.html
+   Loaded LAST, and every rule starts with body.ish-glow so it wins over the
+   pages' older inline styles. Delete the class on <body> to switch it off.
+   Concept: your profile is a passport page. Medals are stamped, locked ones are
+   only engraved outlines, and the leaderboard is a podium with a real top three.
+   ═══════════════════════════════════════════════════════════════════ */
+body.ish-glow {
+  --ig-ink: #04040a;
+  --ig-brass: #f7b731;
+  --ig-silver: #d5d9e3;
+  --ig-bronze: #d98b4f;
+  --ig-line: rgba(255,255,255,.09);
+  --ig-glass: linear-gradient(160deg, rgba(22,22,37,.92), rgba(10,10,20,.92));
+}
+body.ish-glow .fade-up { animation-duration: .5s; }
+
+/* ───────── PROFILE: the passport cover ───────── */
+body.ish-glow .profile-banner {
+  position: relative; overflow: hidden; border-radius: 28px; border: 1px solid var(--ig-line);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(200,241,53,.16), transparent 55%), var(--ig-glass);
+  box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
+}
+body.ish-glow .profile-banner::after {            /* the one moment of motion: a light sweep across the cover, once */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.1) 50%, transparent 65%);
+  transform: translateX(-120%); animation: igSweep 1.6s .4s ease-out 1 forwards;
+}
+@keyframes igSweep { to { transform: translateX(120%); } }
+body.ish-glow .banner-bg { opacity: .35; mix-blend-mode: screen; }
+body.ish-glow .banner-content { position: relative; z-index: 1; gap: 28px; align-items: center; }
+body.ish-glow .pfp-wrap {
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--ig-ink), 0 0 0 7px var(--lime), 0 0 0 11px var(--ig-ink), 0 0 0 12px rgba(200,241,53,.35), 0 0 60px rgba(200,241,53,.3);
+}
+body.ish-glow .pfp-edit-btn { border: 1px solid var(--ig-line); backdrop-filter: blur(6px); }
+body.ish-glow .profile-name-display {
+  font-family: var(--ff-display); font-weight: 800; font-size: clamp(30px, 5vw, 52px); line-height: 1.05; letter-spacing: -.02em; color: #fff;
+}
+body.ish-glow .profile-email-display { font-family: var(--ff-body); font-size: 14px; color: var(--muted2); margin-top: 6px; }
+body.ish-glow .profile-meta-row .meta-item, body.ish-glow .profile-chips > * {
+  border-radius: 999px; border: 1px solid var(--ig-line); background: rgba(255,255,255,.04); padding: 6px 12px; font-size: 12px; letter-spacing: 0;
+}
+body.ish-glow .banner-actions .btn-outline { border-radius: 12px; border-color: var(--ig-line); background: rgba(255,255,255,.04); }
+body.ish-glow .banner-actions .btn-outline:hover { border-color: var(--lime); box-shadow: 0 0 24px rgba(200,241,53,.2); }
+
+/* four numbers, one engraved strip (not four separate cards) */
+body.ish-glow .stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; overflow: hidden;
+  border-radius: 24px; border: 1px solid var(--ig-line); background: var(--ig-glass);
+}
+body.ish-glow .stat-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 26px 22px; text-align: left; position: relative; }
+body.ish-glow .stat-card + .stat-card { border-left: 1px solid var(--ig-line); }
+body.ish-glow .stat-card::before { content: ""; position: absolute; left: 22px; top: 0; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--lime); }
+body.ish-glow .stat-card.gold::before { background: var(--ig-brass); }
+body.ish-glow .stat-card.green::before { background: var(--green); }
+body.ish-glow .stat-card.blue::before { background: var(--blue); }
+body.ish-glow .stat-val { font-family: var(--ff-crown); font-weight: 700; font-size: clamp(30px, 4.4vw, 46px); line-height: 1; letter-spacing: .01em; color: #fff; }
+body.ish-glow .stat-label { margin-top: 10px; font-family: var(--ff-body); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted2); }
+
+/* level bar: a ruler, because it measures progress */
+body.ish-glow .xp-level-bar-wrap { border-radius: 24px; border: 1px solid var(--ig-line); background: var(--ig-glass); padding: 24px 26px; }
+body.ish-glow .xp-level-info { font-family: var(--ff-crown); font-size: 22px; letter-spacing: .04em; }
+body.ish-glow .xp-bar-outer { height: 16px; border-radius: 8px; background: rgba(255,255,255,.06); overflow: hidden; position: relative; }
+body.ish-glow .xp-bar-inner { border-radius: 8px; background: linear-gradient(90deg, #8fd100, var(--lime) 60%, #f2ff9b); box-shadow: 0 0 24px rgba(200,241,53,.55); }
+body.ish-glow .xp-bar-outer::after {              /* tick marks every 10% */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(4,4,10,.55) calc(10% - 1px) 10%);
+}
+body.ish-glow .xp-next-label { font-family: var(--ff-body); font-size: 13px; color: var(--muted2); }
+
+body.ish-glow .streak-card, body.ish-glow .card, body.ish-glow .danger-card { border-radius: 24px; border: 1px solid var(--ig-line); background: var(--ig-glass); box-shadow: none; }
+body.ish-glow .danger-card { border-color: rgba(255,95,86,.25); }
+body.ish-glow .card-title { font-family: var(--ff-display); font-size: 19px; font-weight: 700; letter-spacing: -.01em; text-transform: none; }
+body.ish-glow .card-sub { font-family: var(--ff-body); font-size: 14px; color: var(--muted2); }
+body.ish-glow .streak-stat-val { font-family: var(--ff-crown); font-weight: 700; }
+body.ish-glow .heatmap-grid > * { border-radius: 4px; }
+body.ish-glow .section-label { font-family: var(--ff-display); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--muted2); }
+
+body.ish-glow .score-item { border-radius: 16px; border: 1px solid var(--ig-line); background: rgba(255,255,255,.03); padding: 14px 16px; }
+body.ish-glow .score-bar-wrap, body.ish-glow .skill-track, body.ish-glow .score-bar-track { height: 8px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; }
+body.ish-glow .score-bar, body.ish-glow .skill-fill, body.ish-glow .score-bar-fill { border-radius: 6px; background: linear-gradient(90deg, #8fd100, var(--lime)); box-shadow: 0 0 14px rgba(200,241,53,.4); }
+body.ish-glow .privilege-row { border-radius: 16px; border: 1px solid var(--ig-line); background: rgba(255,255,255,.03); }
+
+/* ───────── BADGES → MEDALS (profile + leaderboard page) ───────── */
+body.ish-glow .badge-category-header {
+  display: flex; align-items: center; gap: 14px; margin: 30px 0 14px;
+  font-family: var(--ff-display); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #fff;
+}
+body.ish-glow .badge-category-header::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--ig-line), transparent); }
+body.ish-glow .badge-scroll, body.ish-glow .badge-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 12px; overflow: visible; padding: 4px 0 6px;
+}
+body.ish-glow .badge {
+  flex: none; width: auto; min-width: 0; background: none; border: 0; box-shadow: none; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; transition: transform .25s ease;
+}
+body.ish-glow .badge-icon {
+  position: relative; width: 76px; height: 76px; margin: 0; border-radius: 50%; color: var(--lime);
+  background: radial-gradient(circle at 32% 28%, #2b2f1a, #0b0c07 70%);
+  box-shadow: 0 0 0 2px var(--ig-ink), 0 0 0 4px var(--ig-brass), 0 0 0 6px var(--ig-ink), 0 0 0 7px rgba(247,183,49,.45), 0 10px 28px rgba(247,183,49,.28), inset 0 2px 6px rgba(255,255,255,.12);
+}
+body.ish-glow .badge-icon svg { width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(200,241,53,.55)); }
+body.ish-glow .badge:not(.locked):hover { transform: translateY(-4px) rotate(-2deg); }
+body.ish-glow .badge-name { font-family: var(--ff-body); font-size: 12.5px; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: #fff; }
+body.ish-glow .badge.locked { opacity: 1; filter: none; }
+body.ish-glow .badge.locked .badge-icon {          /* not earned yet: an engraved outline, not a faded copy */
+  color: rgba(255,255,255,.28); background: #07070d;
+  box-shadow: 0 0 0 2px var(--ig-ink), 0 0 0 3px rgba(255,255,255,.14), inset 0 3px 10px rgba(0,0,0,.8);
+}
+body.ish-glow .badge.locked .badge-icon svg { filter: none; opacity: .5; }
+body.ish-glow .badge.locked .badge-name { color: var(--muted); font-weight: 500; }
+
+/* ───────── LEADERBOARD ───────── */
+body.ish-glow .welcome-hero {
+  border-radius: 28px; border: 1px solid var(--ig-line); padding: 34px;
+  background: radial-gradient(110% 150% at 100% 0%, rgba(247,183,49,.14), transparent 55%), var(--ig-glass);
+}
+body.ish-glow .welcome-title { font-family: var(--ff-display); font-weight: 800; font-size: clamp(28px, 4.2vw, 44px); letter-spacing: -.02em; }
+body.ish-glow .welcome-eyebrow { font-family: var(--ff-body); letter-spacing: 0; text-transform: none; color: var(--muted2); font-size: 14px; }
+body.ish-glow .rank-chip { border-radius: 999px; border: 1px solid var(--ig-line); background: rgba(255,255,255,.05); padding: 8px 14px; }
+body.ish-glow .lb-card { border-radius: 28px; border: 1px solid var(--ig-line); background: var(--ig-glass); overflow: hidden; }
+body.ish-glow .lb-top { padding: 22px 26px; border-bottom: 1px solid var(--ig-line); background: linear-gradient(180deg, rgba(247,183,49,.07), transparent); }
+body.ish-glow .lb-season { font-family: var(--ff-display); font-weight: 700; font-size: 17px; }
+body.ish-glow .lb-row {
+  position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 26px; border-bottom: 1px solid var(--ig-line); transition: background .2s;
+}
+body.ish-glow .lb-row:hover { background: rgba(255,255,255,.03); }
+body.ish-glow .rank-num { flex: 0 0 54px; font-family: var(--ff-crown); font-weight: 700; font-size: 24px; text-align: center; color: var(--muted2); }
+body.ish-glow .lb-name { font-family: var(--ff-display); font-weight: 700; font-size: 16px; color: #fff; }
+body.ish-glow .lb-xp { font-family: var(--ff-crown); font-weight: 700; font-size: 18px; }
+body.ish-glow .lb-lvl { font-family: var(--ff-body); font-size: 12px; color: var(--muted2); }
+body.ish-glow .lb-row:nth-child(-n+3) { padding-top: 22px; padding-bottom: 22px; }
+body.ish-glow .lb-row:nth-child(1) { background: linear-gradient(90deg, rgba(247,183,49,.18), transparent 70%); box-shadow: inset 4px 0 0 var(--ig-brass); }
+body.ish-glow .lb-row:nth-child(2) { background: linear-gradient(90deg, rgba(213,217,227,.13), transparent 70%); box-shadow: inset 4px 0 0 var(--ig-silver); }
+body.ish-glow .lb-row:nth-child(3) { background: linear-gradient(90deg, rgba(217,139,79,.14), transparent 70%); box-shadow: inset 4px 0 0 var(--ig-bronze); }
+body.ish-glow .lb-row:nth-child(1) .rank-num { color: var(--ig-brass); font-size: 34px; text-shadow: 0 0 22px rgba(247,183,49,.6); }
+body.ish-glow .lb-row:nth-child(2) .rank-num { color: var(--ig-silver); font-size: 30px; }
+body.ish-glow .lb-row:nth-child(3) .rank-num { color: var(--ig-bronze); font-size: 28px; }
+body.ish-glow .lb-row.is-me { background: linear-gradient(90deg, rgba(200,241,53,.16), rgba(200,241,53,.04)); box-shadow: inset 4px 0 0 var(--lime), 0 0 30px rgba(200,241,53,.12); }
+body.ish-glow .you-tag { margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: var(--lime); color: var(--ig-ink); font-family: var(--ff-body); font-size: 11px; font-weight: 700; letter-spacing: 0; vertical-align: middle; }
+body.ish-glow .badges-card, body.ish-glow .skill-section, body.ish-glow .scores-grid > * { border-radius: 24px; border: 1px solid var(--ig-line); background: var(--ig-glass); }
+body.ish-glow .sidebar .profile-box { border-radius: 24px; border: 1px solid var(--ig-line); background: var(--ig-glass); }
+body.ish-glow .sidebar .profile-avatar { box-shadow: 0 0 0 3px var(--ig-ink), 0 0 0 5px var(--lime), 0 0 30px rgba(200,241,53,.3); }
+
+/* ───────── quality floor ───────── */
+body.ish-glow a:focus-visible, body.ish-glow button:focus-visible, body.ish-glow .badge:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+@media (max-width: 720px) {
+  body.ish-glow .stats-row { grid-template-columns: repeat(2, 1fr); }
+  body.ish-glow .stat-card:nth-child(3) { border-left: 0; }
+  body.ish-glow .stat-card:nth-child(n+3) { border-top: 1px solid var(--ig-line); }
+  body.ish-glow .banner-content { flex-direction: column; text-align: center; }
+  body.ish-glow .lb-row { padding: 14px 16px; gap: 10px; }
+  body.ish-glow .rank-num { flex-basis: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.ish-glow .profile-banner::after { animation: none; display: none; }
+  body.ish-glow .badge, body.ish-glow .lb-row { transition: none; }
+}

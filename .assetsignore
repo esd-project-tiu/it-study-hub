@@ -1,0 +1,31 @@
+# Files Cloudflare should NOT publish as part of the website.
+# (Same rules as .gitignore: a folder name hides the whole folder.)
+.git
+.git/**
+.wrangler
+.wrangler/**
+node_modules
+node_modules/**
+.dev.vars
+
+# Private premium material: premium PDFs, KV upload files. These are served only by the Worker (from KV).
+premium-export/
+kv-*.json
+kv-bulk.json
+
+# Server, tooling and docs, not part of the website
+worker.js
+wrangler.toml
+package.json
+package-lock.json
+firebase.json
+firestore.rules
+storage.rules
+scripts/
+tests/
+README.md
+LICENSE
+.gitignore
+*.test.mjs
+*.tiu-backup
+*.backup
