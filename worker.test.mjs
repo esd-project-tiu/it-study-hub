@@ -407,9 +407,11 @@ await test("/api/access: institution access follows the VERIFIED sign-in email, 
   const edu = { email: "student@technoindiaeducation.com", email_verified: true };
   users.alice = { plan: "" };                                           // a profile with no email field at all
   assert.equal((await accessOf("alice", edu)).premium, true, "profile without an email field still qualifies");
-  delete users.alice;                                                   // no profile yet (it is created on first leaderboard visit)
+  delete users.alice; // a missing profile must never grant unlimited access
   const fresh = await accessOf("alice", edu);
-  assert.equal(fresh.premium, true); assert.deepEqual(fresh.courses.sort(), ALL_COURSES);
+  assert.equal(fresh.premium, false);
+  assert.deepEqual(fresh.courses, []);
+  assert.equal(fresh.expiresAt, null);
   users.alice = { plan: "", email: "student@technoindiaeducation.com" };   // a profile that CLAIMS the domain, but the token says otherwise
   assert.equal((await accessOf("alice", { email: "someone@gmail.com", email_verified: true })).premium, false, "the profile field alone grants nothing");
   users.alice = { plan: "" };

@@ -496,7 +496,35 @@
 <script src="ish-config.js"></script>
 <script type="module">
 import { app } from "/firebase.js";
+import {
+  getFirestore, doc, getDoc, setDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
 import { auth, writeSession } from "/auth.js";
+
+const db = getFirestore(app);
+
+async function ensureUserProfile(user) {
+  if (!user?.uid || !user.email) {
+    throw new Error("Your account email is unavailable. Please sign in again.");
+  }
+
+  const userRef = doc(db, "users", user.uid);
+  const snapshot = await getDoc(userRef);
+
+  // Never overwrite an existing profile or restart its six-month access period.
+  if (snapshot.exists()) return;
+
+  await setDoc(userRef, {
+    name: user.displayName || user.email.split("@")[0],
+    email: user.email,
+    xp: 100,
+    quizzesDone: 0,
+    scores: {},
+    badges: ["hello_world"],
+    joinedAt: serverTimestamp()
+  });
+}
 import {
   getAuth,
   signInWithCustomToken,
@@ -712,6 +740,7 @@ window.verifyCode = async function(panel) {
     const cred = await signInWithCustomToken(auth, data.token);
     const user = cred.user;
     writeSession({ name: user.displayName || user.email.split('@')[0], email: user.email, uid: user.uid });
+    await ensureUserProfile(user);
     showSuccess('Signed in! Redirecting…');
     setTimeout(() => { window.location.href = 'global.html'; }, 600);
   } catch (e) {
@@ -743,6 +772,7 @@ async function handleSocialLogin(provider, providerName) {
       uid: user.uid
     };
     writeSession(session);
+    await ensureUserProfile(user);
     showSuccess(`Signed in with ${providerName}! Redirecting…`);
     setTimeout(() => window.location.href = 'global.html', 900);
   } catch(e) {

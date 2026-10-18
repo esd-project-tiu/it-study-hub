@@ -958,8 +958,10 @@ export async function getAccess(request, env) {
   const verifiedEmail = claims.email_verified === true ? String(claims.email || "").trim().toLowerCase() : "";
   const eduDomain = verifiedEmail.endsWith(EDU_EMAIL_SUFFIX);
   const res = await fsFetch(env, `users/${encodeURIComponent(uid)}`);
-  // No profile yet: the free window has not started (it counts from profile creation), so an institution account is active.
-  if (res.status === 404) return { uid, plan: "", premium: eduDomain, admin: false, courses: eduDomain ? [...COURSES] : [], mayChoose: false, expiresAt: null };
+  // A missing profile has no server-recorded creation date, so do not grant free access yet.
+  if (res.status === 404) {
+    return { uid, plan: "", premium: false, admin: false, courses: [], mayChoose: false, expiresAt: null };
+  }
   if (!res.ok) throw new Error("Firestore read failed: " + res.status);
   const doc = await res.json();
   const f = doc.fields || {};
