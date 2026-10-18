@@ -755,6 +755,22 @@ async function getOrCreateAuthUser(env, email, name) {
   return { uid: (await created.json()).localId, isNew: true };
 }
 
+
+// Creates users/{uid} once, on the server, with the verified email. Never touches an existing profile (so the six-month
+// window, which counts from Firestore's createTime, is never restarted). Browsers cannot do this reliably for code sign-ins.
+async function ensureProfile(env, uid, email, name) {
+  const fields = {
+    name: { stringValue: String(name || email.split("@")[0]).slice(0, 80) }, email: { stringValue: email },
+    xp: { integerValue: "100" }, quizzesDone: { integerValue: "0" }, scores: { mapValue: { fields: {} } },
+    badges: { arrayValue: { values: [{ stringValue: "hello_world" }] } }, joinedAt: { timestampValue: new Date().toISOString() },
+  };
+  const res = await fsFetch(env, `users/${encodeURIComponent(uid)}`, { method: "PATCH", body: JSON.stringify({ fields }) }, "?currentDocument.exists=false");
+  if (res.ok) return true;
+  const text = await res.text();
+  if (res.status === 409 || /ALREADY_EXISTS|FAILED_PRECONDITION/.test(text)) return false;
+  throw new Error("Profile create failed: " + res.status);
+}
+
 function needOtpSecrets(env) {
   const missing = ["OTP_SECRET", "TURNSTILE_SECRET"].filter((k) => !env[k]);
   if (missing.length) throw new HttpError(503, `Server setup incomplete: ${missing.join(" and ")} ${missing.length > 1 ? "are" : "is"} not set on the Worker`);
@@ -875,6 +891,8 @@ async function otpVerifyRoute(request, env) {
     const burn = await fsFetch(env, path, { method: "DELETE" }, "?currentDocument.exists=true");
     if (!burn.ok) throw new HttpError(400, "That code was already used. Please request a new one.");
     const user = await getOrCreateAuthUser(env, email, f.name?.stringValue || "");
+    // Best effort: a profile problem must never block sign-in; it is retried at the next sign-in.
+    try { await ensureProfile(env, user.uid, email, f.name?.stringValue || ""); } catch (e) { console.error(String(e.message || e)); }
     return json({ token: await mintCustomToken(env, user.uid), isNew: user.isNew });
   }
   throw new HttpError(409, "Busy, please try again.");
@@ -950,16 +968,43 @@ const COURSES = new Set(["java", "c", "cpp", "r", "javascript", "python"]);
 // Free access for institution email addresses: exact suffix match (never a substring), for a limited time.
 const EDU_EMAIL_SUFFIX = "@technoindiaeducation.com";
 const EDU_MONTHS = 6;
+
+// Adds whole calendar months without overflowing: Aug 31 + 6 months is the last day of February, not early March.
+export function addMonthsClamped(date, months) {
+  const day = date.getUTCDate();
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1, date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds()));
+  const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, lastDay));
+  return d;
+}
+
+// The email Firebase Auth has VERIFIED for this person. Google sign-ins carry it in the ID token. Emailed-code sign-ins use a
+// custom token, which may not, so we ask Firebase Auth directly (server to server) and remember the answer briefly.
+const verifiedEmailCache = new Map();
+export function resetVerifiedEmailCache() { verifiedEmailCache.clear(); }   // used by the tests
+async function verifiedEmailFor(env, claims) {
+  if (claims.email_verified === true && claims.email) return String(claims.email).trim().toLowerCase();
+  const hit = verifiedEmailCache.get(claims.sub);
+  if (hit && hit.until > Date.now()) return hit.email;
+  let email = "";
+  try {
+    const r = await idtPost(env, "/accounts:lookup", { localId: [claims.sub] });
+    if (r.ok) { const u = (await r.json()).users?.[0]; if (u?.emailVerified === true && u.email) email = String(u.email).trim().toLowerCase(); }
+  } catch { /* no verified email known: no institution access */ }
+  if (email) verifiedEmailCache.set(claims.sub, { email, until: Date.now() + 10 * 60 * 1000 });   // only a found, verified email is remembered
+  return email;
+}
+
 export async function getAccess(request, env) {
   const claims = await verifyUser(request);
   const uid = claims.sub;
   // The email Firebase verified when this person signed in (Google, or the emailed code). It does not depend on the
   // Firestore profile, which may not exist yet or may have been created without an email field.
-  const verifiedEmail = claims.email_verified === true ? String(claims.email || "").trim().toLowerCase() : "";
+  const verifiedEmail = await verifiedEmailFor(env, claims);
   const eduDomain = verifiedEmail.endsWith(EDU_EMAIL_SUFFIX);
   const res = await fsFetch(env, `users/${encodeURIComponent(uid)}`);
-  // No profile yet: the free window has not started (it counts from profile creation), so an institution account is active.
-  if (res.status === 404) return { uid, plan: "", premium: eduDomain, admin: false, courses: eduDomain ? [...COURSES] : [], mayChoose: false, expiresAt: null };
+  // No profile yet means no server-recorded start date, so no free access (the profile is created at sign-in).
+  if (res.status === 404) return { uid, plan: "", premium: false, admin: false, courses: [], mayChoose: false, expiresAt: null };
   if (!res.ok) throw new Error("Firestore read failed: " + res.status);
   const doc = await res.json();
   const f = doc.fields || {};
@@ -974,7 +1019,7 @@ export async function getAccess(request, env) {
   let eduEnds = null;
   if (eduDomain) {
     const start = Date.parse(doc.createTime || "");
-    if (Number.isFinite(start)) { const d = new Date(start); d.setUTCMonth(d.getUTCMonth() + EDU_MONTHS); eduEnds = d.toISOString(); }
+    if (Number.isFinite(start)) eduEnds = addMonthsClamped(new Date(start), EDU_MONTHS).toISOString();
   }
   const education = eduDomain && eduEnds !== null && Date.parse(eduEnds) > Date.now();
   const limit = planActive ? PLANS[plan].courses : undefined;

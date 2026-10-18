@@ -52,6 +52,7 @@ let judge0Calls = [];
 let codes = {}, authUsers = {}, emailsSent = [], turnstileCalls = [], emailFails = false, idtSeq = 0, relayCalls = [], relayMode = "ok", idtDenied = false;
 // ── typed-value helpers for the Firestore mock ──
 let beforePatch = null;
+let failProfileCreate = false;
 function toTyped(key, v) {
   if (["planExpiresAt", "planActivatedAt", "expiresAt", "sentAt", "windowStart"].includes(key) && typeof v === "string") return { timestampValue: v };
   if (typeof v === "boolean") return { booleanValue: v };
@@ -72,6 +73,7 @@ function fromTyped(tv) {
 }
 
 function reset() {
+  resetVerifiedEmailCache();
   users = { alice: { plan: "" }, bob: { plan: "" }, carol: { plan: "elite" } };
   payments = {}; orders = {}; ledger = {}; orderSeq = 0; lb = {}; listPageSize = 300; judge0Calls = []; codes = {}; authUsers = {}; emailsSent = []; turnstileCalls = []; emailFails = false; idtSeq = 0; relayCalls = []; relayMode = "ok"; idtDenied = false;
 }
@@ -120,6 +122,7 @@ globalThis.fetch = async (input, init = {}) => {
     assert.equal(init.headers.Authorization, "Bearer tok");
     const body = JSON.parse(init.body);
     if (idtDenied) return J({ error: { status: "PERMISSION_DENIED" } }, 403);
+    if (url.endsWith("/accounts:lookup") && body.localId) { const u = Object.values(authUsers).find((x) => x.localId === body.localId[0]); return J(u ? { users: [{ localId: u.localId, email: u.email, emailVerified: u.emailVerified }] } : { kind: "x" }); }
     if (url.endsWith("/accounts:lookup")) { const u = authUsers[body.email[0]]; return J(u ? { users: [{ localId: u.localId, email: u.email }] } : { kind: "x" }); }
     if (url.endsWith("/accounts")) { const localId = "uid-new-" + ++idtSeq; authUsers[body.email] = { localId, email: body.email, emailVerified: body.emailVerified, displayName: body.displayName }; return J({ localId }); }
   }
@@ -197,6 +200,12 @@ globalThis.fetch = async (input, init = {}) => {
         for (const [k, v] of Object.entries(users[id])) if (!k.startsWith("__") && v !== undefined) fields[k] = toTyped(k, v);
         const createTime = users[id].__created === "none" ? undefined : (users[id].__created || new Date().toISOString());
         return J({ fields, updateTime: String(users[id].__v || 1), ...(createTime ? { createTime } : {}) });
+      }
+      if (method === "PATCH" && u.searchParams.get("currentDocument.exists") === "false") {
+        if (failProfileCreate) return J({ error: { status: "INTERNAL" } }, 500);
+        if (users[id]) return J({ error: { code: 409, status: "ALREADY_EXISTS" } }, 409);
+        users[id] = { __v: 1 }; for (const [k, v] of Object.entries(JSON.parse(init.body).fields)) users[id][k] = fromTyped(v);
+        return J({});
       }
       if (method === "PATCH") {
         if (u.searchParams.get("currentDocument.exists") === "true" && !users[id]) return J({}, 404);
@@ -409,7 +418,7 @@ await test("/api/access: institution access follows the VERIFIED sign-in email, 
   assert.equal((await accessOf("alice", edu)).premium, true, "profile without an email field still qualifies");
   delete users.alice;                                                   // no profile yet (it is created on first leaderboard visit)
   const fresh = await accessOf("alice", edu);
-  assert.equal(fresh.premium, true); assert.deepEqual(fresh.courses.sort(), ALL_COURSES);
+  assert.equal(fresh.premium, false, "no profile means no server-recorded start date, so no free access yet"); assert.deepEqual(fresh.courses, []);
   users.alice = { plan: "", email: "student@technoindiaeducation.com" };   // a profile that CLAIMS the domain, but the token says otherwise
   assert.equal((await accessOf("alice", { email: "someone@gmail.com", email_verified: true })).premium, false, "the profile field alone grants nothing");
   users.alice = { plan: "" };
@@ -537,6 +546,29 @@ await test("premium R lessons are withheld until the previous module's quiz is p
   }
 });
 
+
+console.log("six-month window, month ends, and profile creation at sign-in");
+import { addMonthsClamped, resetVerifiedEmailCache } from "./worker.js";
+await test("six calendar months are added without overflowing short months", async () => {
+  const iso = (d, m) => addMonthsClamped(new Date(d), m).toISOString();
+  assert.equal(iso("2026-08-31T10:00:00.000Z", 6), "2027-02-28T10:00:00.000Z", "Aug 31 + 6 months = Feb 28");
+  assert.equal(iso("2027-08-31T10:00:00.000Z", 6), "2028-02-29T10:00:00.000Z", "...and Feb 29 in a leap year");
+  assert.equal(iso("2026-01-31T00:00:00.000Z", 6), "2026-07-31T00:00:00.000Z");
+  assert.equal(iso("2026-10-17T08:30:00.000Z", 6), "2027-04-17T08:30:00.000Z", "ordinary dates keep their day and time");
+  assert.equal(iso("2026-09-30T00:00:00.000Z", 6), "2027-03-30T00:00:00.000Z");
+});
+await test("/api/access: a code sign-in (token has no email) is recognised through Firebase Auth's verified email", async () => {
+  authUsers["student@technoindiaeducation.com"] = { localId: "alice", email: "student@technoindiaeducation.com", emailVerified: true };
+  users.alice = { plan: "" };
+  assert.equal((await accessOf("alice", {})).premium, true, "verified in Firebase Auth, token carries no email");
+  authUsers["student@technoindiaeducation.com"].emailVerified = false;
+  users.bob = { plan: "" };
+  authUsers["other@technoindiaeducation.com"] = { localId: "bob", email: "other@technoindiaeducation.com", emailVerified: false };
+  assert.equal((await accessOf("bob", {})).premium, false, "an unverified Auth email grants nothing");
+  authUsers["gmail@gmail.com"] = { localId: "carol", email: "gmail@gmail.com", emailVerified: true };
+  users.carol = { plan: "" };
+  assert.equal((await accessOf("carol", {})).premium, false, "a verified non-institution email grants nothing");
+});
 console.log("award-xp");
 import fs from "node:fs";
 import { PRACTICE_IDS } from "./worker.js";
@@ -939,6 +971,30 @@ await test("codes look random: always six digits, with leading zeros kept", asyn
   const seen = new Set();
   for (let i = 0; i < 40; i++) { await otpReq({ email: `r${i}@college.edu`, turnstile: "ts-ok" }, freshIp()); seen.add(lastCode()); }
   assert.ok([...seen].every((c) => /^\d{6}$/.test(c))); assert.ok(seen.size > 35, "no repeats pattern");
+});
+
+console.log("profile creation at code sign-in");
+const verifyCode = async (email) => { await otpReq({ email, turnstile: "ts-ok" }, freshIp()); return otpVerify({ email, code: lastCode() }, freshIp()); };
+await test("verify: a new code sign-in creates the profile once, on the server, with the verified email", async () => {
+  const r = await verifyCode("fresh@technoindiaeducation.com");
+  assert.equal(r.status, 200); const { token } = await r.json(); assert.ok(token);
+  const uid = authUsers["fresh@technoindiaeducation.com"].localId, p = users[uid];
+  assert.ok(p, "profile exists"); assert.equal(p.email, "fresh@technoindiaeducation.com"); assert.equal(p.xp, 100);
+  assert.deepEqual(p.badges, ["hello_world"]); assert.ok(p.joinedAt); assert.equal(p.role, undefined); assert.equal(p.plan, undefined, "no plan, role or expiry is ever written");
+});
+await test("verify: signing in again never rewrites an existing profile", async () => {
+  await verifyCode("again@technoindiaeducation.com");
+  const uid = authUsers["again@technoindiaeducation.com"].localId;
+  users[uid].xp = 500; users[uid].name = "Kept"; users[uid].__created = "2026-01-01T00:00:00.000Z";
+  const r = await verifyCode("again@technoindiaeducation.com");
+  assert.equal(r.status, 200);
+  assert.equal(users[uid].xp, 500); assert.equal(users[uid].name, "Kept"); assert.equal(users[uid].__created, "2026-01-01T00:00:00.000Z");
+});
+await test("verify: a profile-creation failure never blocks sign-in", async () => {
+  failProfileCreate = true;
+  const r = await verifyCode("down@technoindiaeducation.com");
+  failProfileCreate = false;
+  assert.equal(r.status, 200); assert.ok((await r.json()).token, "still signed in");
 });
 
 console.log("setup status");
