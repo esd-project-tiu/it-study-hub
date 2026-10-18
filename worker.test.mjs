@@ -366,7 +366,9 @@ await test("/api/access: active plan and admins are premium, expired plans are n
 const ALL_COURSES = ["c", "cpp", "java", "javascript", "python", "r"];
 const monthsAgo = (m, extraDays = 0) => { const d = new Date(); d.setUTCMonth(d.getUTCMonth() - m); d.setUTCDate(d.getUTCDate() - extraDays); return d.toISOString(); };
 const plusMonths = (iso, m) => { const d = new Date(iso); d.setUTCMonth(d.getUTCMonth() + m); return d.toISOString(); };
-const accessOf = async (uid = "alice") => (await get("/api/access", uid)).json();
+// The Worker trusts the email in the signed-in token, not the profile field. These tests build the token from users[uid].email
+// so each case reads naturally; the cases below that say "token" set it explicitly.
+const accessOf = async (uid = "alice", token) => (await get("/api/access", uid, token ?? (users[uid]?.email ? { email: users[uid].email, email_verified: true } : undefined))).json();
 await test("/api/access: institution-domain accounts get all courses for 6 months from profile creation", async () => {
   const created = new Date().toISOString();
   users.alice = { plan: "", email: "student@technoindiaeducation.com", __created: created };
@@ -400,6 +402,20 @@ await test("/api/access: the institution window is exactly 6 months and then clo
 await test("/api/access: an institution profile with no readable creation time gets no free access", async () => {
   users.alice = { plan: "", email: "student@technoindiaeducation.com", __created: "none" };
   assert.equal((await accessOf()).premium, false);
+});
+await test("/api/access: institution access follows the VERIFIED sign-in email, not the profile", async () => {
+  const edu = { email: "student@technoindiaeducation.com", email_verified: true };
+  users.alice = { plan: "" };                                           // a profile with no email field at all
+  assert.equal((await accessOf("alice", edu)).premium, true, "profile without an email field still qualifies");
+  delete users.alice;                                                   // no profile yet (it is created on first leaderboard visit)
+  const fresh = await accessOf("alice", edu);
+  assert.equal(fresh.premium, true); assert.deepEqual(fresh.courses.sort(), ALL_COURSES);
+  users.alice = { plan: "", email: "student@technoindiaeducation.com" };   // a profile that CLAIMS the domain, but the token says otherwise
+  assert.equal((await accessOf("alice", { email: "someone@gmail.com", email_verified: true })).premium, false, "the profile field alone grants nothing");
+  users.alice = { plan: "" };
+  assert.equal((await accessOf("alice", { email: "student@technoindiaeducation.com", email_verified: false })).premium, false, "an unverified email grants nothing");
+  assert.equal((await accessOf("alice", { email: "student@technoindiaeducation.com" })).premium, false, "no email_verified claim grants nothing");
+  assert.equal((await accessOf("alice", { email: "student@technoindiaeducation.com.evil.com", email_verified: true })).premium, false);
 });
 await test("/api/access: a paid plan keeps working after the institution window ends, and the longer end date is shown", async () => {
   users.alice = { plan: "pro", planExpiresAt: future, email: "student@technoindiaeducation.com", __created: monthsAgo(8) };

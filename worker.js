@@ -116,7 +116,8 @@ async function getJwks() {
 }
 
 // Returns the Firebase uid of the caller, or throws 401.
-export async function requireUser(request) {
+// Verifies the Firebase ID token and returns its claims (uid = claims.sub, plus the verified email).
+export async function verifyUser(request) {
   const header = request.headers.get("Authorization") || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   const parts = token.split(".");
@@ -147,8 +148,9 @@ export async function requireUser(request) {
   if (!payload.exp || payload.exp < now) throw new HttpError(401, "Session expired, sign in again");
   if (payload.iat && payload.iat > now + 60) throw new HttpError(401, "Invalid token");
   if (!payload.sub) throw new HttpError(401, "Invalid token");
-  return payload.sub;
+  return payload;
 }
+export async function requireUser(request) { return (await verifyUser(request)).sub; }
 
 /* ─────────────── Firestore via service account (REST) ─────────────── */
 
@@ -949,9 +951,15 @@ const COURSES = new Set(["java", "c", "cpp", "r", "javascript", "python"]);
 const EDU_EMAIL_SUFFIX = "@technoindiaeducation.com";
 const EDU_MONTHS = 6;
 export async function getAccess(request, env) {
-  const uid = await requireUser(request);
+  const claims = await verifyUser(request);
+  const uid = claims.sub;
+  // The email Firebase verified when this person signed in (Google, or the emailed code). It does not depend on the
+  // Firestore profile, which may not exist yet or may have been created without an email field.
+  const verifiedEmail = claims.email_verified === true ? String(claims.email || "").trim().toLowerCase() : "";
+  const eduDomain = verifiedEmail.endsWith(EDU_EMAIL_SUFFIX);
   const res = await fsFetch(env, `users/${encodeURIComponent(uid)}`);
-  if (res.status === 404) return { uid, plan: "", premium: false, admin: false, courses: [], mayChoose: false, expiresAt: null };
+  // No profile yet: the free window has not started (it counts from profile creation), so an institution account is active.
+  if (res.status === 404) return { uid, plan: "", premium: eduDomain, admin: false, courses: eduDomain ? [...COURSES] : [], mayChoose: false, expiresAt: null };
   if (!res.ok) throw new Error("Firestore read failed: " + res.status);
   const doc = await res.json();
   const f = doc.fields || {};
@@ -960,13 +968,9 @@ export async function getAccess(request, env) {
   const expiresMs = expiresAt ? Date.parse(expiresAt) : null;
   const planActive = !!PLANS[plan] && (expiresMs === null || expiresMs > Date.now());
   const admin = f.role?.stringValue === "admin";   // the one and only admin switch; set in the Firebase console or with scripts/grant-admin.mjs
-  // Email is server-trusted: Firestore rules only allow it at profile creation when it matches
-  // the signed-in Firebase token, and do not allow clients to change it afterwards.
-  const email = (f.email?.stringValue || "").trim().toLowerCase();
   // Institution accounts get EDU_MONTHS of free access counted from when their profile was created.
   // The start date is Firestore's own createTime (set by the server; no client can write or change it).
   // If it is missing or unreadable the free access is withheld, never extended.
-  const eduDomain = email.endsWith(EDU_EMAIL_SUFFIX);
   let eduEnds = null;
   if (eduDomain) {
     const start = Date.parse(doc.createTime || "");
