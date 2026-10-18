@@ -520,7 +520,9 @@ async function checkAndHidePremiumCTAs() {
     if (!user) return;
 
     const db = window._fbDb || getFirestore(app);
+    console.log('Premium check: reading profile for', user.uid);
     const snap = await getDoc(doc(db, 'users', user.uid));
+    console.log('Premium check: profile read succeeded', snap.exists());  
     if (!snap.exists()) return;
 
     const data = snap.data();

@@ -1,17 +1,9 @@
-**/.git
-**/.git/**
-**/.wrangler
-**/.wrangler/**
-**/node_modules
-**/node_modules/**
-kv-bulk.json
-**/kv-bulk.json
-worker.js
-wrangler.toml
-package-lock.json
-.dev.vars*
-.assetsignore
-
-# Exclude KV exports from public static assets
-kv-*.json
-**/kv-*.json
+.git
+.git/**
+.wrangler
+.wrangler/**
+node_modules
+node_modules/**
+*.test.mjs
+*.tiu-backup
+*.backup
