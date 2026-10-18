@@ -399,6 +399,27 @@ await test("/api/access: the institution window is exactly 6 months and then clo
   users.alice = { plan: "", email: "student@technoindiaeducation.com", __created: monthsAgo(9) };
   assert.equal((await accessOf()).premium, false, "long past 6 months: closed");
 });
+await test("/api/access: six-month expiry clamps month-end dates safely", async () => {
+  const originalNow = Date.now;
+  const start = "2026-08-31T12:00:00.000Z";
+  const expectedExpiry = "2027-02-28T12:00:00.000Z";
+
+  try {
+    Date.now = () => Date.parse("2026-12-01T00:00:00.000Z");
+    users.alice = {
+      plan: "",
+      __created: start,
+      email: "student@technoindiaeducation.com"
+    };
+
+    const result = await accessOf();
+    assert.equal(result.premium, true);
+    assert.equal(result.expiresAt, expectedExpiry);
+  } finally {
+    Date.now = originalNow;
+  }
+});
+
 await test("/api/access: an institution profile with no readable creation time gets no free access", async () => {
   users.alice = { plan: "", email: "student@technoindiaeducation.com", __created: "none" };
   assert.equal((await accessOf()).premium, false);

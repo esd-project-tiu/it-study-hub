@@ -976,7 +976,19 @@ export async function getAccess(request, env) {
   let eduEnds = null;
   if (eduDomain) {
     const start = Date.parse(doc.createTime || "");
-    if (Number.isFinite(start)) { const d = new Date(start); d.setUTCMonth(d.getUTCMonth() + EDU_MONTHS); eduEnds = d.toISOString(); }
+    if (Number.isFinite(start)) {
+      const d = new Date(start);
+      const day = d.getUTCDate();
+      d.setUTCDate(1);
+      d.setUTCMonth(d.getUTCMonth() + EDU_MONTHS);
+      const lastDay = new Date(Date.UTC(
+        d.getUTCFullYear(),
+        d.getUTCMonth() + 1,
+        0
+      )).getUTCDate();
+      d.setUTCDate(Math.min(day, lastDay));
+      eduEnds = d.toISOString();
+    }
   }
   const education = eduDomain && eduEnds !== null && Date.parse(eduEnds) > Date.now();
   const limit = planActive ? PLANS[plan].courses : undefined;
