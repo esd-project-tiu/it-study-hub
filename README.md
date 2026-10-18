@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="img/banner.svg" alt="IT STUDY HUB" width="520">
+<img src="img/banner.svg" alt="IT STUDY HUB" width="440">
 
 **WATCH CODE RUN. THEN LEARN IT.**
 
