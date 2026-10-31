@@ -352,12 +352,21 @@ body.hud .toast { border-radius: 0; }
    Free and admin pages never load any of this.
 ══════════════════════════════════════════════════════════════ */
 body.hud.tier-premium { --hud-cyan: #ffe29a; --hud-aurora-a: 247,201,72;  --hud-aurora-b: 255,140,60;  --hud-aurora-c: 255,214,120; --hud-shimmer: linear-gradient(100deg,#fff 0%,#fff 28%,#f7c948 42%,#fff3c4 52%,#fff 66%,#fff 100%); }
-body.hud.tier-elite   { --hud-cyan: #ffd98e; --hud-aurora-a: 232,180,255; --hud-aurora-b: 120,200,255; --hud-aurora-c: 255,200,140; --hud-shimmer: linear-gradient(100deg,#fff 0%,#fff 22%,#e8b4ff 36%,#8fe9ff 46%,#ffd98e 56%,#fff 70%,#fff 100%); }
-body.hud.tier-premium, body.hud.tier-elite { --hud-panel: rgba(14,12,10,0.66); background: #050407; }
-body.hud.tier-elite { --hud-panel: rgba(13,11,18,0.66); }
+body.hud.tier-elite   ,
+body.hud.tier-campus   { --hud-cyan: #ffd98e; --hud-aurora-a: 232,180,255; --hud-aurora-b: 120,200,255; --hud-aurora-c: 255,200,140; --hud-shimmer: linear-gradient(100deg,#fff 0%,#fff 22%,#e8b4ff 36%,#8fe9ff 46%,#ffd98e 56%,#fff 70%,#fff 100%); }
+body.hud.tier-premium, body.hud.tier-elite , body.hud.tier-campus { --hud-panel: rgba(14,12,10,0.66); background: #050407; }
+body.hud.tier-elite ,
+body.hud.tier-campus { --hud-panel: rgba(13,11,18,0.66); }
+
+/* CAMPUS (TIU students): teal + lime aurora on slate. Placed after the shared Elite colours so it overrides them. */
+body.hud.tier-campus { --hud-cyan: #9ff3e6; --hud-aurora-a: 45,212,191; --hud-aurora-b: 96,165,250; --hud-aurora-c: 200,241,53; --hud-panel: rgba(8,15,16,0.68); background: #04090a;
+  --hud-shimmer: linear-gradient(100deg,#fff 0%,#fff 22%,#2dd4bf 36%,#c8f135 48%,#7cc4ff 58%,#fff 70%,#fff 100%); }
+body.hud.tier-campus .hud-chip.cyan { color: var(--hud-cyan); border-color: rgba(159,243,230,.5); background: rgba(159,243,230,.08); }
+body.hud.tier-campus .hud-lb-row.top .hud-lb-name { color: var(--hud-cyan); text-shadow: 0 0 12px rgba(159,243,230,.4); }
+body.hud.tier-campus .hud-stat-val:not(.white) { background: linear-gradient(180deg, #f0fffb 0%, var(--hud-a) 58%, rgba(var(--hud-aurora-c), .9) 130%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 14px var(--hud-a-glow)); }
 
 /* aurora + dust replace the scanlines */
-body.hud.tier-premium::before, body.hud.tier-elite::before {
+body.hud.tier-premium::before, body.hud.tier-elite::before , body.hud.tier-campus::before {
   inset: -25%; background-size: auto; opacity: 1; filter: blur(34px);
   background:
     radial-gradient(38% 34% at 18% 24%, rgba(var(--hud-aurora-a), .20), transparent 70%),
@@ -365,7 +374,7 @@ body.hud.tier-premium::before, body.hud.tier-elite::before {
     radial-gradient(44% 38% at 62% 92%, rgba(var(--hud-aurora-c), .14), transparent 70%);
   animation: hudAurora 24s ease-in-out infinite alternate;
 }
-body.hud.tier-premium::after, body.hud.tier-elite::after {
+body.hud.tier-premium::after, body.hud.tier-elite::after , body.hud.tier-campus::after {
   box-shadow: inset 0 0 160px rgba(0,0,0,.75);
   background-image:
     radial-gradient(1px 1px at 20px 30px, rgba(var(--hud-aurora-a), .9), transparent),
@@ -380,7 +389,7 @@ body.hud.tier-premium::after, body.hud.tier-elite::after {
 @keyframes hudSheen   { 0% { background-position: 160% 0; } 60%,100% { background-position: -60% 0; } }
 
 /* foil-edged glass + spotlight under the cursor */
-body.hud.tier-premium .hud-panel, body.hud.tier-elite .hud-panel {
+body.hud.tier-premium .hud-panel, body.hud.tier-elite .hud-panel , body.hud.tier-campus .hud-panel {
   border-color: rgba(var(--hud-aurora-a), .34);
   background:
     radial-gradient(420px circle at var(--mx, 50%) var(--my, -30%), rgba(var(--hud-aurora-a), .13), transparent 46%),
@@ -388,27 +397,28 @@ body.hud.tier-premium .hud-panel, body.hud.tier-elite .hud-panel {
     var(--hud-panel);
   box-shadow: inset 0 0 50px rgba(var(--hud-aurora-a), .045);
 }
-body.hud.tier-premium .hud-panel:hover, body.hud.tier-elite .hud-panel:hover { border-color: rgba(var(--hud-aurora-a), .6); }
+body.hud.tier-premium .hud-panel:hover, body.hud.tier-elite .hud-panel:hover , body.hud.tier-campus .hud-panel:hover { border-color: rgba(var(--hud-aurora-a), .6); }
 body.hud.tier-premium .hud-panel::before, body.hud.tier-premium .hud-panel::after,
-body.hud.tier-elite .hud-panel::before, body.hud.tier-elite .hud-panel::after { filter: drop-shadow(0 0 4px var(--hud-a)); }
+body.hud.tier-elite .hud-panel::before, body.hud.tier-elite .hud-panel::after ,
+body.hud.tier-campus .hud-panel::before, body.hud.tier-campus .hud-panel::after { filter: drop-shadow(0 0 4px var(--hud-a)); }
 
 /* shimmering headlines + metallic numbers */
-body.hud.tier-premium .hud-title, body.hud.tier-elite .hud-title {
+body.hud.tier-premium .hud-title, body.hud.tier-elite .hud-title , body.hud.tier-campus .hud-title {
   background: var(--hud-shimmer); background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
   animation: hudShimmer 7s linear infinite;
 }
-body.hud.tier-premium .hud-title em, body.hud.tier-elite .hud-title em { -webkit-text-fill-color: var(--hud-a); text-shadow: none; }
-body.hud.tier-premium .hud-stat-val:not(.white), body.hud.tier-elite .hud-stat-val:not(.white) {
+body.hud.tier-premium .hud-title em, body.hud.tier-elite .hud-title em , body.hud.tier-campus .hud-title em { -webkit-text-fill-color: var(--hud-a); text-shadow: none; }
+body.hud.tier-premium .hud-stat-val:not(.white), body.hud.tier-elite .hud-stat-val:not(.white) , body.hud.tier-campus .hud-stat-val:not(.white) {
   background: linear-gradient(180deg, #fffbe9 0%, var(--hud-a) 58%, rgba(var(--hud-aurora-b), .9) 130%);
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
   text-shadow: none; filter: drop-shadow(0 0 14px var(--hud-a-glow));
 }
-body.hud.tier-premium .hud-chip.cyan, body.hud.tier-elite .hud-chip.cyan { color: var(--hud-cyan); border-color: rgba(255,226,154,.5); background: rgba(255,226,154,.08); }
-body.hud.tier-premium .hud-lb-row.top .hud-lb-name, body.hud.tier-elite .hud-lb-row.top .hud-lb-name { color: var(--hud-cyan); text-shadow: 0 0 12px rgba(255,226,154,.4); }
-body.hud.tier-premium .hud-lb-row:hover, body.hud.tier-elite .hud-lb-row:hover { background: rgba(var(--hud-aurora-a), .06); }
-body.hud.tier-premium .hud-lb-row.me, body.hud.tier-elite .hud-lb-row.me {
+body.hud.tier-premium .hud-chip.cyan, body.hud.tier-elite .hud-chip.cyan , body.hud.tier-campus .hud-chip.cyan { color: var(--hud-cyan); border-color: rgba(255,226,154,.5); background: rgba(255,226,154,.08); }
+body.hud.tier-premium .hud-lb-row.top .hud-lb-name, body.hud.tier-elite .hud-lb-row.top .hud-lb-name , body.hud.tier-campus .hud-lb-row.top .hud-lb-name { color: var(--hud-cyan); text-shadow: 0 0 12px rgba(255,226,154,.4); }
+body.hud.tier-premium .hud-lb-row:hover, body.hud.tier-elite .hud-lb-row:hover , body.hud.tier-campus .hud-lb-row:hover { background: rgba(var(--hud-aurora-a), .06); }
+body.hud.tier-premium .hud-lb-row.me, body.hud.tier-elite .hud-lb-row.me , body.hud.tier-campus .hud-lb-row.me {
   background: linear-gradient(100deg, rgba(var(--hud-aurora-a), .08), rgba(var(--hud-aurora-a), .2), rgba(var(--hud-aurora-a), .08)) 0 0 / 250% 100%;
   animation: hudSheen 6s ease-in-out infinite;
 }
@@ -416,20 +426,20 @@ body.hud.tier-premium .hud-lb-row.me, body.hud.tier-elite .hud-lb-row.me {
 /* orbiting satellites (radar on global, avatar target on profile) */
 .hud-radar .r5, .hud-target .orbit { display: none; }
 body.tier-premium .hud-radar .r5, body.tier-elite .hud-radar .r5,
-body.tier-premium .hud-target .orbit, body.tier-elite .hud-target .orbit {
+body.tier-premium .hud-target .orbit, body.tier-elite .hud-target .orbit , body.tier-campus .hud-radar .r5, body.tier-campus .hud-target .orbit {
   display: block; position: absolute; inset: -14px; border-radius: 50%;
   border: 1px solid rgba(var(--hud-aurora-a), .35); animation: hudSpin 16s linear infinite;
 }
-body.tier-premium .hud-target .orbit, body.tier-elite .hud-target .orbit { inset: -26px; animation-duration: 24s; animation-direction: reverse; }
+body.tier-premium .hud-target .orbit, body.tier-elite .hud-target .orbit , body.tier-campus .hud-target .orbit { inset: -26px; animation-duration: 24s; animation-direction: reverse; }
 .hud-radar .r5::before, .hud-radar .r5::after, .hud-target .orbit::before, .hud-target .orbit::after {
   content: ''; position: absolute; width: 8px; height: 8px; border-radius: 50%;
   background: var(--hud-a); box-shadow: 0 0 14px var(--hud-a), 0 0 30px var(--hud-a-glow);
 }
 .hud-radar .r5::before, .hud-target .orbit::before { top: -4px; left: 50%; margin-left: -4px; }
 .hud-radar .r5::after,  .hud-target .orbit::after  { bottom: 14%; right: 4%; width: 5px; height: 5px; background: var(--hud-cyan); box-shadow: 0 0 12px var(--hud-cyan); }
-body.tier-premium .hud-core, body.tier-elite .hud-core { box-shadow: 0 0 40px var(--hud-a-glow), 0 0 80px rgba(var(--hud-aurora-a), .18), inset 0 0 18px rgba(0,0,0,.6); }
-body.tier-premium .pfp-initials, body.tier-elite .pfp-initials { box-shadow: 0 0 50px var(--hud-a-glow), 0 0 90px rgba(var(--hud-aurora-a), .16); }
-body.tier-premium .hud-radar .sweep, body.tier-elite .hud-radar .sweep { background: conic-gradient(from 0deg, transparent 72%, rgba(var(--hud-aurora-a), .34) 100%); }
+body.tier-premium .hud-core, body.tier-elite .hud-core , body.tier-campus .hud-core { box-shadow: 0 0 40px var(--hud-a-glow), 0 0 80px rgba(var(--hud-aurora-a), .18), inset 0 0 18px rgba(0,0,0,.6); }
+body.tier-premium .pfp-initials, body.tier-elite .pfp-initials , body.tier-campus .pfp-initials { box-shadow: 0 0 50px var(--hud-a-glow), 0 0 90px rgba(var(--hud-aurora-a), .16); }
+body.tier-premium .hud-radar .sweep, body.tier-elite .hud-radar .sweep , body.tier-campus .hud-radar .sweep { background: conic-gradient(from 0deg, transparent 72%, rgba(var(--hud-aurora-a), .34) 100%); }
 
 /* ── member pass ── */
 .pass-stage { grid-column: span 12; display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 22px; align-items: stretch; }
@@ -448,6 +458,13 @@ body.tier-premium .hud-radar .sweep, body.tier-elite .hud-radar .sweep { backgro
 .pass[data-tier="elite"] { color: #fbefff; background:
     repeating-radial-gradient(circle at 105% -10%, rgba(var(--hud-aurora-a), .12) 0 1px, transparent 1px 9px),
     linear-gradient(135deg, #1a1028 0%, #09070e 46%, #1b1426 100%); }
+/* campus pass: slate card with a faint graph-paper grid, teal foil and the university line */
+.pass[data-tier="campus"] { color: #e9fffb; background:
+    linear-gradient(rgba(45,212,191,.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(45,212,191,.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(135deg, #07191b 0%, #050b0c 48%, #0b1f1a 100%); }
+.pass[data-tier="campus"] .pass-foil { background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,.12) 28%, rgba(45,212,191,.30) 38%, rgba(200,241,53,.22) 48%, rgba(124,196,255,.26) 58%, transparent 72%); background-size: 260% 260%; }
+.pass-inst { position: relative; font-family: var(--ff-mono); font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--hud-a); opacity: .85; margin-top: -4px; }
 .pass-foil {
   position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .55;
   background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,.14) 28%, rgba(255,214,120,.30) 38%, rgba(255,120,200,.22) 48%, rgba(120,220,255,.26) 58%, transparent 72%);
@@ -472,5 +489,5 @@ body.tier-premium .hud-radar .sweep, body.tier-elite .hud-radar .sweep { backgro
 @media (prefers-reduced-motion: reduce) {
   body.hud.tier-premium::before, body.hud.tier-elite::before, body.hud.tier-premium::after, body.hud.tier-elite::after,
   body.hud.tier-premium .hud-title, body.hud.tier-elite .hud-title, .pass-foil, .hud-lb-row.me,
-  .hud-radar .r5, .hud-target .orbit { animation: none !important; }
+  .hud-radar .r5, .hud-target .orbit , body.hud.tier-campus::before, body.hud.tier-campus::after, body.hud.tier-campus .hud-title{ animation: none !important; }
 }

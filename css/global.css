@@ -64,7 +64,8 @@ body.tier-premium {
    ELITE TIER  (body.tier-elite)
    Spectral violet-gold
 ════════════════════════════════ */
-body.tier-elite {
+body.tier-elite ,
+body.tier-campus {
   --accent:        #e8b4ff;
   --accent-dim:    rgba(232,180,255,0.12);
   --accent-glow:   rgba(232,180,255,0.26);
@@ -76,6 +77,25 @@ body.tier-elite {
   --surface:       #0b0a12;
   --surface2:      #12101a;
   --surface3:      #17151f;
+}
+
+/* ════════════════════════════════
+   CAMPUS TIER  (body.tier-campus)
+   Techno India University students on the free 6-month campus access: emerald-teal on deep slate.
+   (Declared after the shared Elite rules above so these colours win.)
+════════════════════════════════ */
+body.tier-campus {
+  --accent:        #2dd4bf;
+  --accent-dim:    rgba(45,212,191,0.12);
+  --accent-glow:   rgba(45,212,191,0.28);
+  --border-active: rgba(45,212,191,0.42);
+  --tier-line:     #2dd4bf;
+  --tier-glow:     rgba(45,212,191,0.28);
+
+  --bg:            #04090a;
+  --surface:       #091011;
+  --surface2:      #0e1819;
+  --surface3:      #122022;
 }
 
 /* ════════════════════════════════
@@ -164,7 +184,8 @@ body::after {
 
 body.tier-premium::after,
 body.tier-elite::after,
-body.tier-admin::after {
+body.tier-admin::after ,
+body.tier-campus::after{
   opacity: 1;
 }
 
@@ -258,7 +279,8 @@ nav::after {
 
 body.tier-premium nav::after,
 body.tier-elite   nav::after,
-body.tier-admin   nav::after {
+body.tier-admin   nav::after ,
+body.tier-campus   nav::after{
   opacity: 1;
 }
 
@@ -349,7 +371,8 @@ body.tier-admin   nav::after {
 
 body.tier-premium .nav-tier-pill,
 body.tier-elite   .nav-tier-pill,
-body.tier-admin   .nav-tier-pill {
+body.tier-admin   .nav-tier-pill ,
+body.tier-campus   .nav-tier-pill{
   display: flex;
 }
 
@@ -394,7 +417,8 @@ body.tier-admin   .nav-tier-pill {
 /* Premium/Elite sidebar gets a faint left accent stripe */
 body.tier-premium .sidebar,
 body.tier-elite   .sidebar,
-body.tier-admin   .sidebar {
+body.tier-admin   .sidebar ,
+body.tier-campus   .sidebar{
   border-right-color: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
@@ -434,7 +458,8 @@ body.tier-admin   .sidebar {
 
 /* Premium glow on avatar */
 body.tier-premium .profile-avatar,
-body.tier-elite   .profile-avatar {
+body.tier-elite   .profile-avatar ,
+body.tier-campus   .profile-avatar {
   box-shadow: 0 0 0 2px var(--accent), 0 0 18px var(--accent-glow);
 }
 
@@ -524,7 +549,8 @@ body.tier-admin .profile-avatar {
 
 /* Premium welcome bar */
 body.tier-premium .welcome-hero,
-body.tier-elite   .welcome-hero {
+body.tier-elite   .welcome-hero ,
+body.tier-campus   .welcome-hero {
   border-bottom-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
@@ -546,7 +572,8 @@ body.tier-admin .welcome-eyebrow::before {
 /* rank chips — accent border on premium+ */
 body.tier-premium .rank-chip,
 body.tier-elite   .rank-chip,
-body.tier-admin   .rank-chip {
+body.tier-admin   .rank-chip ,
+body.tier-campus   .rank-chip{
   border-color: color-mix(in srgb, var(--accent) 30%, transparent);
   background: var(--accent-dim);
 }
@@ -558,13 +585,15 @@ body.tier-admin   .rank-chip {
 /* Any card/section inside premium+ gets a subtle accent border on hover */
 body.tier-premium main section,
 body.tier-elite   main section,
-body.tier-admin   main section {
+body.tier-admin   main section ,
+body.tier-campus   main section{
   transition: box-shadow 0.3s ease;
 }
 
 body.tier-premium main section:hover,
 body.tier-elite   main section:hover,
-body.tier-admin   main section:hover {
+body.tier-admin   main section:hover ,
+body.tier-campus   main section:hover{
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
               0 8px 32px -8px var(--accent-glow);
 }
@@ -576,7 +605,8 @@ body.tier-admin   main section:hover {
 /* Top-3 medals keep default colour; is-me row takes tier accent */
 body.tier-premium .lb-row.is-me,
 body.tier-elite   .lb-row.is-me,
-body.tier-admin   .lb-row.is-me {
+body.tier-admin   .lb-row.is-me ,
+body.tier-campus   .lb-row.is-me{
   border-left-color: var(--accent);
   background: var(--accent-dim);
 }
@@ -589,7 +619,8 @@ body.tier-admin   .lb-row.is-me {
 /* The fill colour is set inline per subject, but override the track glow */
 body.tier-premium .score-bar-track,
 body.tier-elite   .score-bar-track,
-body.tier-admin   .score-bar-track {
+body.tier-admin   .score-bar-track ,
+body.tier-campus   .score-bar-track{
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
@@ -597,7 +628,8 @@ body.tier-admin   .score-bar-track {
    SKILL BARS — accent on premium
 ════════════════════════════════ */
 body.tier-premium .skill-fill,
-body.tier-elite   .skill-fill {
+body.tier-elite   .skill-fill ,
+body.tier-campus   .skill-fill {
   background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 60%, #fff) 100%);
   box-shadow: 0 0 10px var(--accent-glow);
 }
