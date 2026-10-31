@@ -356,7 +356,7 @@ const past = new Date(Date.now() - 86400000).toISOString();
 
 await test("/api/access: signed-out is rejected, free user is not premium", async () => {
   assert.equal((await get("/api/access")).status, 401);
-  assert.deepEqual(await (await get("/api/access", "alice")).json(), { premium: false, plan: "", courses: [], mayChoose: false, expiresAt: null });
+  assert.deepEqual(await (await get("/api/access", "alice")).json(), { premium: false, plan: "", courses: [], mayChoose: false, expiresAt: null, education: false });
 });
 await test("/api/access: active plan and admins are premium, expired plans are not", async () => {
   users.alice = { plan: "pro", planExpiresAt: future };
@@ -376,7 +376,8 @@ await test("/api/access: active plan and admins are premium, expired plans are n
 });
 const ALL_COURSES = ["c", "cpp", "java", "javascript", "python", "r"];
 const monthsAgo = (m, extraDays = 0) => { const d = new Date(); d.setUTCMonth(d.getUTCMonth() - m); d.setUTCDate(d.getUTCDate() - extraDays); return d.toISOString(); };
-const plusMonths = (iso, m) => { const d = new Date(iso); d.setUTCMonth(d.getUTCMonth() + m); return d.toISOString(); };
+// Same month-end clamping as the Worker (Oct 31 + 6 months = Apr 30, not May 1).
+const plusMonths = (iso, m) => { const d = new Date(iso); const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + m); d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate())); return d.toISOString(); };
 // The Worker trusts the email in the signed-in token, not the profile field. These tests build the token from users[uid].email
 // so each case reads naturally; the cases below that say "token" set it explicitly.
 const accessOf = async (uid = "alice", token) => (await get("/api/access", uid, token ?? (users[uid]?.email ? { email: users[uid].email, email_verified: true } : undefined))).json();
@@ -399,6 +400,17 @@ await test("/api/access: institution-domain accounts get all courses for 6 month
   assert.equal((await accessOf()).premium, false, "only the exact domain qualifies");
   users.alice = { plan: "", email: "student@gmail.com" };
   assert.equal((await accessOf()).premium, false);
+});
+await test("/api/access: `education` is true only for free institution access (not for paid plans or non-TIU accounts)", async () => {
+  users.alice = { plan: "", email: "student@technoindiaeducation.com", __created: new Date().toISOString() };
+  const edu = await accessOf();
+  assert.equal(edu.education, true); assert.equal(edu.premium, true);
+  users.alice = { plan: "pro", planExpiresAt: new Date(Date.now() + 86400000 * 30).toISOString(), email: "student@technoindiaeducation.com", __created: new Date().toISOString() };
+  assert.equal((await accessOf()).education, false, "an active paid plan keeps its own look");
+  users.alice = { plan: "", email: "student@technoindiaeducation.com", __created: monthsAgo(7) };
+  assert.equal((await accessOf()).education, false, "a lapsed window is not education access");
+  users.alice = { plan: "", email: "student@gmail.com" };
+  assert.equal((await accessOf()).education, false);
 });
 await test("/api/access: the institution window is exactly 6 months and then closes", async () => {
   users.alice = { plan: "", email: "student@technoindiaeducation.com", __created: monthsAgo(5, 20) };
