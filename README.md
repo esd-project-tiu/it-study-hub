@@ -31,7 +31,6 @@ $ itstudyhub --boot
 [ OK ]  access control    Worker + Firestore rules
 [ -- ]  practice_panel    paused
 ```
-
 ---
 
 ## 01 // SYSTEM_OVERVIEW
