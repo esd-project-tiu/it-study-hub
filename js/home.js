@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════
    IT Study Hub — home.js  (homepage only)
 
-   1. Hero: a binary search tree drifting in 3D, with values being inserted along its edges.
+   1. Hero: breadth-first search solving a maze, then lighting the shortest path (click to move the goal).
    2. Run: bubble sort, one step per bit of scrolling. Buttons and arrow keys work too.
    3. Roadmap: pick a language, see all 12 modules (titles are embedded in the page at build time).
    4. Mini quiz: three questions, answered and scored in the browser.
@@ -17,7 +17,10 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
-  /* ───────────────────────── 1. HERO CANVAS ───────────────────────── */
+  /* ───────────────────────── 1. HERO CANVAS ─────────────────────────
+     Breadth-first search solving a maze, forever: the search floods outward from S one ring at a time,
+     reaches G, then the shortest path lights up. A new maze every few seconds. Click the hero to move G.
+     (BFS visits cells in order of distance, which is exactly why it finds the shortest path.) */
   function initHero() {
     var cv = $('#heroCanvas');
     if (!cv || !cv.getContext) return;
@@ -25,41 +28,69 @@
     if (!ctx) return;
 
     var W = 0, H = 0, dpr = 1, narrow = false;
-    var mouse = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5 };
+    var cs = 30, cols = 0, rows = 0, ox = 0, oy = 0;
+    var wall, dist, from, order, S, G;
+    var phase = 'search', level = 0, acc = 0, path = [], pathShown = 0, hold = 0, fade = 1, visitedCount = 0;
+    var NB = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    var smooth = function (t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
-    // A perfect binary search tree with 31 nodes (values 1..31, in-order), each with a fixed depth offset.
-    var nodes = [];
-    (function build() {
-      var depth = 5, counter = 0;
-      function rec(lo, hi, d, lane, id, parent) {
-        if (lo > hi) return;
-        var mid = (lo + hi) >> 1;
-        var node = { v: mid, d: d, id: id, parent: parent, x: 0, y: 0, z: 0, lit: 0, kids: [] };
-        // lane in [-1, 1]: left-to-right position of the node among all nodes of its level
-        node.x = lane; node.y = d / (depth - 1) * 2 - 1;
-        node.z = (Math.sin(mid * 12.9898) * 43758.5453 % 1) * 0.9;   // stable pseudo-random depth
-        nodes.push(node);
-        var idx = nodes.length - 1;
-        if (parent >= 0) nodes[parent].kids.push(idx);
-        var span = 1 / Math.pow(2, d + 1);
-        rec(lo, mid - 1, d + 1, lane - span, id * 2, idx);
-        rec(mid + 1, hi, d + 1, lane + span, id * 2 + 1, idx);
-        counter++;
+    function idx(c, r) { return r * cols + c; }
+
+    // BFS over the whole grid; fills dist/from and the visit order. Returns true if G is reachable.
+    function solve() {
+      var n = cols * rows;
+      dist = new Int16Array(n).fill(-1); from = new Int32Array(n).fill(-1); order = [];
+      var q = [S]; dist[S] = 0;
+      for (var h = 0; h < q.length; h++) {
+        var cur = q[h], c = cur % cols, r = (cur / cols) | 0;
+        order.push(cur);
+        for (var k = 0; k < 4; k++) {
+          var nc = c + NB[k][0], nr = r + NB[k][1];
+          if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+          var ni = idx(nc, nr);
+          if (wall[ni] || dist[ni] !== -1) continue;
+          dist[ni] = dist[cur] + 1; from[ni] = cur; q.push(ni);
+        }
       }
-      rec(1, 31, 0, 0, 1, -1);
-    })();
-
-    var dust = [];
-    for (var i = 0; i < 70; i++) dust.push({ x: Math.random(), y: Math.random(), z: Math.random(), s: 0.4 + Math.random() * 1.4 });
-
-    var pulses = [];
-    function spawnPulse() {
-      // a value is "inserted": the pulse runs from the root down to a random leaf
-      var path = [0], cur = 0;
-      while (nodes[cur].kids.length) { cur = nodes[cur].kids[(Math.random() * nodes[cur].kids.length) | 0]; path.push(cur); }
-      pulses.push({ path: path, t: 0 });
+      return dist[G] !== -1;
     }
-    spawnPulse();
+
+    function makeMaze(keepGoal) {
+      var n = cols * rows, tries = 0;
+      do {
+        wall = new Uint8Array(n);
+        for (var i = 0; i < n; i++) wall[i] = Math.random() < 0.2 ? 1 : 0;
+        for (var s = 0; s < Math.round(n / 38); s++) {           // a few wall segments, so it reads as a maze
+          var horiz = Math.random() < 0.5, len = 3 + ((Math.random() * 5) | 0);
+          var sc = (Math.random() * cols) | 0, sr = (Math.random() * rows) | 0;
+          for (var l = 0; l < len; l++) {
+            var cc = sc + (horiz ? l : 0), rr = sr + (horiz ? 0 : l);
+            if (cc < cols && rr < rows) wall[idx(cc, rr)] = 1;
+          }
+        }
+        S = idx(1, rows >> 1);
+        if (!keepGoal || G === undefined || G === S) G = idx(cols - 2, clamp(((Math.random() * rows) | 0), 1, rows - 2));
+        wall[S] = 0; wall[G] = 0;
+        tries++;
+      } while (!solve() && tries < 40);
+      if (dist[G] === -1) { wall.fill(0); solve(); }              // never leave it unsolvable
+      // trace the shortest path from G back to S
+      path = []; for (var p = G; p !== -1; p = from[p]) path.push(p); path.reverse();
+      level = 0; acc = 0; pathShown = 0; hold = 0; fade = 1; phase = 'search'; visitedCount = 0;
+    }
+
+    function layout() {
+      narrow = W < 820;
+      cs = narrow ? 24 : 32;
+      var x0 = narrow ? 8 : Math.round(W * 0.36);
+      var y0 = narrow ? 84 : 92;
+      var bottom = narrow ? H * 0.58 : H - 24;
+      cols = Math.max(8, Math.floor((W - x0 - 8) / cs));
+      rows = Math.max(6, Math.floor((bottom - y0) / cs));
+      ox = W - 8 - cols * cs; oy = y0;
+      G = undefined;
+      makeMaze(false);
+    }
 
     function resize() {
       var r = cv.getBoundingClientRect();
@@ -67,93 +98,137 @@
       W = Math.max(1, r.width); H = Math.max(1, r.height);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      narrow = W < 820;
-      if (reduce) draw(0);
+      layout();
+      if (reduce) finish();
     }
 
-    function project(n, ang, tilt, cx, cy, R) {
-      var x = n.x * 1.15, y = n.y, z = n.z;
-      var xr = x * Math.cos(ang) + z * Math.sin(ang);
-      var zr = -x * Math.sin(ang) + z * Math.cos(ang);
-      var yr = y * Math.cos(tilt) - zr * Math.sin(tilt);
-      var zz = y * Math.sin(tilt) + zr * Math.cos(tilt);
-      var s = 1 / (1.6 - zz * 0.5);
-      return { x: cx + xr * R * s * 1.25, y: cy + yr * R * 0.8 * s, s: s, z: zz };
+    // Jump to the finished picture (used for reduced motion).
+    function finish() { level = 9999; pathShown = path.length; visitedCount = order.length; phase = 'hold'; draw(0); }
+
+    function step(dt) {
+      if (phase === 'search') {
+        acc += dt;
+        while (acc > 46) {
+          acc -= 46; level++;
+          if (level > dist[G]) { phase = 'path'; acc = 0; break; }   // G reached: stop flooding, draw the path
+        }
+        visitedCount = 0;
+        for (var i = 0; i < order.length && dist[order[i]] <= level; i++) visitedCount++;
+      } else if (phase === 'path') {
+        acc += dt;
+        while (acc > 34 && pathShown < path.length) { acc -= 34; pathShown++; }
+        if (pathShown >= path.length) { phase = 'hold'; hold = 0; }
+      } else if (phase === 'hold') {
+        hold += dt;
+        if (hold > 2300) { phase = 'out'; hold = 0; }
+      } else if (phase === 'out') {
+        hold += dt; fade = 1 - hold / 700;
+        if (hold >= 700) { G = undefined; makeMaze(false); }
+      }
     }
 
-    var last = 0, time = 0;
     function draw(dt) {
-      time += dt;
-      mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
+      if (dt) step(dt);
       ctx.clearRect(0, 0, W, H);
+      var onShow = narrow ? 0.62 : 1;
+      var inset = cs * 0.16, size = cs - inset * 2;
+      var visibleCount = 0;
 
-      var cx = narrow ? W * 0.5 : W * 0.7, cy = narrow ? H * 0.36 : H * 0.48;
-      var R = Math.min(W, H) * (narrow ? 0.5 : 0.52);
-      var ang = time * 0.00012 + (mouse.sx - 0.5) * 0.9;
-      var tilt = (mouse.sy - 0.5) * 0.35 + 0.12;
-      var alphaK = narrow ? 0.55 : 1;
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var i = idx(c, r), x = ox + c * cs, y = oy + r * cs;
+          // fade toward the headline (left, lower) so the text stays readable
+          var fx = smooth((x - W * 0.30) / (W * (narrow ? 0.25 : 0.32)));
+          var low = narrow ? 1 : 1 - 0.55 * smooth((y - H * 0.5) / (H * 0.35)) * (1 - smooth((x - W * 0.6) / (W * 0.3)));
+          var vis = (narrow ? 1 : fx) * low * onShow * clamp(fade, 0, 1);
+          if (vis <= 0.01) continue;
 
-      // drifting dust (parallax with the mouse)
-      for (var d = 0; d < dust.length; d++) {
-        var p = dust[d];
-        var px = ((p.x + time * 0.000004 * (0.4 + p.z) - (mouse.sx - 0.5) * 0.03 * p.z) % 1 + 1) % 1 * W;
-        var py = ((p.y - time * 0.000006 * (0.4 + p.z)) % 1 + 1) % 1 * H;
-        ctx.fillStyle = 'rgba(200,241,53,' + (0.08 + p.z * 0.25) * alphaK + ')';
-        ctx.fillRect(px, py, p.s, p.s);
-      }
-
-      var pr = nodes.map(function (n) { return project(n, ang, tilt, cx, cy, R); });
-
-      // edges
-      ctx.lineWidth = 1;
-      for (var i = 0; i < nodes.length; i++) {
-        var n = nodes[i];
-        for (var k = 0; k < n.kids.length; k++) {
-          var c = n.kids[k], a = pr[i], b = pr[c];
-          var al = (0.1 + (a.s + b.s) * 0.12 + Math.max(n.lit, nodes[c].lit) * 0.5) * alphaK;
-          ctx.strokeStyle = 'rgba(200,241,53,' + al.toFixed(3) + ')';
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          if (wall[i]) {
+            ctx.fillStyle = 'rgba(200,241,53,' + (0.07 * vis).toFixed(3) + ')';
+            ctx.strokeStyle = 'rgba(200,241,53,' + (0.22 * vis).toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.fillRect(x + inset, y + inset, size, size);
+            ctx.strokeRect(x + inset + 0.5, y + inset + 0.5, size - 1, size - 1);
+            continue;
+          }
+          var d = dist[i];
+          if (d !== -1 && d <= level) {
+            var age = level - d;                                      // 0 = on the frontier right now
+            var a = (0.5 * Math.exp(-age * 0.11) + 0.05) * vis;
+            ctx.fillStyle = 'rgba(200,241,53,' + a.toFixed(3) + ')';
+            ctx.fillRect(x + inset, y + inset, size, size);
+            if (age < 3 && phase === 'search') {
+              ctx.save(); ctx.shadowColor = '#c8f135'; ctx.shadowBlur = 14;
+              ctx.fillStyle = 'rgba(233,255,154,' + (0.55 * vis * (1 - age / 3)).toFixed(3) + ')';
+              ctx.fillRect(x + inset, y + inset, size, size); ctx.restore();
+            }
+          } else {
+            ctx.fillStyle = 'rgba(200,241,53,' + (0.16 * vis).toFixed(3) + ')';   // an empty cell: a tiny dot
+            ctx.fillRect(x + cs / 2 - 1, y + cs / 2 - 1, 2, 2);
+          }
         }
       }
 
-      // pulses (values travelling down the tree)
-      for (var q = pulses.length - 1; q >= 0; q--) {
-        var pu = pulses[q];
-        pu.t += dt * 0.0011;
-        var seg = Math.floor(pu.t), f = pu.t - seg;
-        if (seg >= pu.path.length - 1) { nodes[pu.path[pu.path.length - 1]].lit = 1; pulses.splice(q, 1); continue; }
-        var A = pr[pu.path[seg]], B = pr[pu.path[seg + 1]];
-        nodes[pu.path[seg]].lit = Math.max(nodes[pu.path[seg]].lit, 1);
-        var gx = A.x + (B.x - A.x) * f, gy = A.y + (B.y - A.y) * f;
-        ctx.save(); ctx.shadowColor = '#c8f135'; ctx.shadowBlur = 18; ctx.fillStyle = '#e9ff9a';
-        ctx.beginPath(); ctx.arc(gx, gy, 3, 0, 6.2832); ctx.fill(); ctx.restore();
-      }
-      if (!reduce && pulses.length < 2 && Math.random() < 0.012) spawnPulse();
-
-      // nodes, back to front
-      var order = nodes.map(function (_, i) { return i; }).sort(function (a, b) { return pr[a].z - pr[b].z; });
-      for (var o = 0; o < order.length; o++) {
-        var ni = order[o], nd = nodes[ni], P = pr[ni];
-        nd.lit = Math.max(0, nd.lit - dt * 0.0006);
-        var size = (7 + P.s * 7) * (narrow ? 0.8 : 1);
-        var base = (0.16 + P.s * 0.3) * alphaK;
+      // the shortest path, drawn cell by cell, with a line through the middle
+      if (pathShown > 0) {
+        var pv = clamp(fade, 0, 1) * onShow;
         ctx.save();
-        if (nd.lit > 0.05) { ctx.shadowColor = '#c8f135'; ctx.shadowBlur = 22 * nd.lit; }
-        ctx.fillStyle = nd.lit > 0.05 ? 'rgba(200,241,53,' + Math.min(1, 0.35 + nd.lit * 0.65) + ')' : 'rgba(10,14,6,0.85)';
-        ctx.strokeStyle = 'rgba(200,241,53,' + Math.min(1, base + nd.lit) + ')';
-        ctx.lineWidth = 1;
+        ctx.shadowColor = '#c8f135'; ctx.shadowBlur = 20;
+        ctx.strokeStyle = 'rgba(233,255,154,' + (0.95 * pv).toFixed(3) + ')'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
         ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(P.x - size / 2, P.y - size / 2, size, size, 2); else ctx.rect(P.x - size / 2, P.y - size / 2, size, size);
-        ctx.fill(); ctx.stroke(); ctx.restore();
-        if (P.s > 0.78 && !narrow) {
-          ctx.fillStyle = 'rgba(240,240,248,' + (0.25 + P.s * 0.25).toFixed(2) + ')';
-          ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
-          ctx.fillText(String(nd.v), P.x, P.y + size / 2 + 13);
+        for (var k = 0; k < pathShown; k++) {
+          var pc = path[k] % cols, pr = (path[k] / cols) | 0, px = ox + pc * cs + cs / 2, py = oy + pr * cs + cs / 2;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
+        ctx.stroke();
+        for (var m = 0; m < pathShown; m++) {
+          var qc = path[m] % cols, qr = (path[m] / cols) | 0;
+          ctx.fillStyle = 'rgba(200,241,53,' + (0.5 * pv).toFixed(3) + ')';
+          ctx.fillRect(ox + qc * cs + inset, oy + qr * cs + inset, size, size);
+        }
+        ctx.restore();
+      }
+
+      // S and G markers
+      var mk = clamp(fade, 0, 1) * onShow;
+      var sx = ox + (S % cols) * cs, sy = oy + ((S / cols) | 0) * cs, gx = ox + (G % cols) * cs, gy = oy + ((G / cols) | 0) * cs;
+      ctx.save();
+      ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(200,241,53,' + mk + ')'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(sx + inset, sy + inset, size, size);
+      ctx.fillStyle = 'rgba(200,241,53,' + mk + ')'; ctx.fillText('S', sx + cs / 2, sy + cs / 2 + 1);
+      ctx.shadowColor = '#c8f135'; ctx.shadowBlur = 22;
+      ctx.fillStyle = 'rgba(200,241,53,' + mk + ')'; ctx.fillRect(gx + inset, gy + inset, size, size);
+      ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(5,5,10,' + mk + ')'; ctx.fillText('G', gx + cs / 2, gy + cs / 2 + 1);
+      ctx.restore();
+
+      // a live readout, like a debugger line
+      if (!narrow) {
+        var status = phase === 'search' ? 'searching' : 'path found';
+        ctx.save();
+        ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = 'rgba(240,240,248,' + (0.42 * clamp(fade, 0, 1)).toFixed(3) + ')';
+        ctx.fillText('bfs(grid, S, G)  ·  ' + status + '  ·  visited ' + (reduce ? order.length : visitedCount) + '  ·  shortest path ' + (path.length - 1) + ' steps', Math.max(ox, W * 0.4), oy - 14);
+        ctx.restore();
       }
     }
 
-    var visible = true, running = false;
+    // Click the hero (not a link or button) to move G there; the search runs again on the same maze.
+    function aimAt(e) {
+      if (e.target.closest && e.target.closest('a, button, nav')) return;
+      var r = cv.getBoundingClientRect();
+      var c = Math.floor((e.clientX - r.left - ox) / cs), rw = Math.floor((e.clientY - r.top - oy) / cs);
+      if (c < 0 || rw < 0 || c >= cols || rw >= rows) return;
+      var gi = idx(c, rw);
+      if (wall[gi] || gi === S) return;
+      G = gi;
+      if (!solve()) return;
+      path = []; for (var p = G; p !== -1; p = from[p]) path.push(p); path.reverse();
+      level = 0; acc = 0; pathShown = 0; hold = 0; fade = 1; phase = 'search'; visitedCount = 0;
+      if (reduce) finish();
+    }
+
+    var last = 0, visible = true, running = false;
     function loop(ts) {
       if (!running) return;
       var dt = Math.min(48, ts - (last || ts)); last = ts;
@@ -165,8 +240,9 @@
 
     window.addEventListener('resize', resize);
     resize();
-    if (reduce) { draw(0); return; }
-    window.addEventListener('pointermove', function (e) { mouse.x = e.clientX / window.innerWidth; mouse.y = e.clientY / window.innerHeight; }, { passive: true });
+    var hero = cv.closest('.hero') || cv.parentNode;
+    hero.addEventListener('click', aimAt);
+    if (reduce) { finish(); return; }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(cv);
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
     start();
