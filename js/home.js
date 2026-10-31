@@ -80,14 +80,17 @@
     }
 
     function layout() {
-      narrow = W < 820;
-      cs = narrow ? 24 : 32;
-      var x0 = narrow ? 8 : Math.round(W * 0.36);
-      var y0 = narrow ? 84 : 92;
-      var bottom = narrow ? H * 0.58 : H - 24;
-      cols = Math.max(8, Math.floor((W - x0 - 8) / cs));
-      rows = Math.max(6, Math.floor((bottom - y0) / cs));
-      ox = W - 8 - cols * cs; oy = y0;
+      narrow = W < 960;
+      cs = narrow ? 24 : 28;
+      // Desktop: a framed panel in the right 28% of the hero. The headline ends at about 66% of the width, so nothing overlaps.
+      // Narrow screens: a strip across the top, above the headline.
+      var x0 = narrow ? 16 : Math.round(W * 0.705);
+      var right = narrow ? 16 : 40;
+      var y0 = narrow ? 92 : 150;
+      var bottom = narrow ? H * 0.40 : H - 70;
+      cols = Math.max(6, Math.floor((W - x0 - right) / cs));
+      rows = Math.max(5, Math.floor((bottom - y0) / cs));
+      ox = narrow ? Math.round((W - cols * cs) / 2) : x0; oy = y0;
       G = undefined;
       makeMaze(false);
     }
@@ -130,17 +133,20 @@
     function draw(dt) {
       if (dt) step(dt);
       ctx.clearRect(0, 0, W, H);
-      var onShow = narrow ? 0.62 : 1;
+      var onShow = narrow ? 0.7 : 1;
       var inset = cs * 0.16, size = cs - inset * 2;
-      var visibleCount = 0;
+      var gw = cols * cs, gh = rows * cs, fa = clamp(fade, 0, 1);
+      ctx.save();                                                   // the panel behind the grid
+      ctx.fillStyle = 'rgba(8,10,6,' + (0.72 * onShow).toFixed(3) + ')';
+      ctx.strokeStyle = 'rgba(200,241,53,' + (0.22 * onShow).toFixed(3) + ')'; ctx.lineWidth = 1;
+      var px0 = ox - 14, py0 = oy - 40, pw = gw + 28, ph = gh + 54;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(px0, py0, pw, ph, 12); ctx.fill(); ctx.stroke(); } else { ctx.fillRect(px0, py0, pw, ph); ctx.strokeRect(px0, py0, pw, ph); }
+      ctx.restore();
 
       for (var r = 0; r < rows; r++) {
         for (var c = 0; c < cols; c++) {
           var i = idx(c, r), x = ox + c * cs, y = oy + r * cs;
-          // fade toward the headline (left, lower) so the text stays readable
-          var fx = smooth((x - W * 0.30) / (W * (narrow ? 0.25 : 0.32)));
-          var low = narrow ? 1 : 1 - 0.55 * smooth((y - H * 0.5) / (H * 0.35)) * (1 - smooth((x - W * 0.6) / (W * 0.3)));
-          var vis = (narrow ? 1 : fx) * low * onShow * clamp(fade, 0, 1);
+          var vis = onShow * clamp(fade, 0, 1);
           if (vis <= 0.01) continue;
 
           if (wall[i]) {
@@ -203,14 +209,15 @@
       ctx.restore();
 
       // a live readout, like a debugger line
-      if (!narrow) {
-        var status = phase === 'search' ? 'searching' : 'path found';
-        ctx.save();
-        ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = 'rgba(240,240,248,' + (0.42 * clamp(fade, 0, 1)).toFixed(3) + ')';
-        ctx.fillText('bfs(grid, S, G)  ·  ' + status + '  ·  visited ' + (reduce ? order.length : visitedCount) + '  ·  shortest path ' + (path.length - 1) + ' steps', Math.max(ox, W * 0.4), oy - 14);
-        ctx.restore();
-      }
+      ctx.save();
+      ctx.font = '11px "JetBrains Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      var status = phase === 'search' ? 'searching' : 'path found';
+      ctx.fillStyle = 'rgba(200,241,53,' + (0.85 * onShow).toFixed(3) + ')';
+      ctx.fillText('bfs.py', ox, oy - 18);
+      ctx.fillStyle = 'rgba(240,240,248,' + (0.5 * fa * onShow).toFixed(3) + ')';
+      ctx.textAlign = 'right';
+      ctx.fillText(status + ' · visited ' + (reduce ? order.length : visitedCount) + ' · path ' + (path.length - 1), ox + gw, oy - 18);
+      ctx.restore();
     }
 
     // Click the hero (not a link or button) to move G there; the search runs again on the same maze.
