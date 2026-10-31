@@ -362,9 +362,19 @@ onAuthStateChanged(auth, async (user) => {
   const isElite = plan === 'elite';
   const isPro   = plan === 'pro' || plan === 'basic';
   const tierPill = document.getElementById('navTierPill');
+  // Techno India students on the free campus window have no paid plan on their profile; the Worker works it out
+  // from their verified email, so ask it. Display only: the Worker still checks every request.
+  let campus = null;
+  if (!isAdmin && !isElite && !isPro) {
+    try {
+      const r = await Promise.race([apiFetch('/api/access'), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 6000))]);
+      if (r && r.ok) { const a = await r.json(); if (a && a.education === true && a.premium === true) campus = a; }
+    } catch (e) { /* no campus look; nothing is granted from this */ }
+  }
 
   const SVG_CROWN = `<svg width="13" height="13" viewBox="0 0 28 28" fill="none" class="va-neg1" aria-hidden="true"><path d="M14 2 L26 9 L26 17 Q26 23 14 26 Q2 23 2 17 L2 9 Z" fill="rgba(255,76,106,0.2)" stroke="#ff4c6a" stroke-width="1.5"/><rect x="7" y="17" width="14" height="3" rx="1" fill="#ff4c6a"/><polygon points="7,17 9.5,8 11.5,14 14,6 16.5,14 18.5,8 21,17" fill="#ff4c6a"/><circle cx="14" cy="6" r="2" fill="white" opacity="0.9"/></svg>`;
   const SVG_BOLT  = `<svg width="13" height="13" viewBox="0 0 28 28" fill="none" class="va-neg1" aria-hidden="true"><polygon points="14,1 17.5,10.5 27,10.5 19.5,16.5 22.5,26 14,20.5 5.5,26 8.5,16.5 1,10.5 10.5,10.5" fill="rgba(247,201,72,0.2)" stroke="#f7c948" stroke-width="1.2"/><path d="M14 6 L10 18 L13 18 L10 23 L19 13 L15 13 Z" fill="#f7c948"/></svg>`;
+  const SVG_CAP   = `<svg width="13" height="13" viewBox="0 0 28 28" fill="none" class="va-neg1" aria-hidden="true"><path d="M14 4 L27 10.5 L14 17 L1 10.5 Z" fill="rgba(45,212,191,0.2)" stroke="#2dd4bf" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 14 V19.2 C7 20.8 10 22.6 14 22.6 C18 22.6 21 20.8 21 19.2 V14" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round"/></svg>`;
   const SVG_GEM   = `<svg width="13" height="13" viewBox="0 0 28 28" fill="none" class="va-neg1" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="rgba(232,180,255,0.1)" stroke="#e8b4ff" stroke-width="1" stroke-dasharray="3 2"/><polygon points="14,6 16.5,11.5 22,11.5 17.5,15 19.5,21 14,17.5 8.5,21 10.5,15 6,11.5 11.5,11.5" fill="#e8b4ff" opacity="0.9"/></svg>`;
 
   if (isAdmin) {
@@ -376,14 +386,24 @@ onAuthStateChanged(auth, async (user) => {
   } else if (isPro) {
     document.body.classList.add('tier-premium');
     tierPill.innerHTML = SVG_BOLT + ' Premium';
+  } else if (campus) {
+    document.body.classList.add('tier-campus');
+    tierPill.innerHTML = SVG_CAP + ' Campus';
   }
 
-  // ── MEMBER PASS (premium / elite only) ──
-  if (!isAdmin && (isPro || isElite) && window.hudPassStage) {
+  // ── MEMBER PASS (premium / elite / campus) ──
+  if (!isAdmin && (isPro || isElite || campus) && window.hudPassStage) {
     const fmt = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    const planName = isElite ? 'Elite' : plan === 'basic' ? 'Starter' : 'Pro';
-    const validity = !planExp ? 'Lifetime' : fmt(planExp);
-    window.__pass = window.hudPassStage(document.getElementById('premiumPanel'), {
+    const campusEnd = campus && campus.expiresAt ? new Date(campus.expiresAt) : null;
+    const planName = campus ? 'TIU Campus' : isElite ? 'Elite' : plan === 'basic' ? 'Starter' : 'Pro';
+    const validity = campus ? (campusEnd ? fmt(campusEnd) : '—') : !planExp ? 'Lifetime' : fmt(planExp);
+    window.__pass = window.hudPassStage(document.getElementById('premiumPanel'), campus ? {
+      tier: 'campus', institution: 'Techno India University', name, planName, validity,
+      xp: (userData.xp || 0).toLocaleString(), level: String(levelOf(userData.xp)),
+      title: 'Your Campus Pass is active',
+      desc: 'Every course, module and quiz is unlocked free for Techno India University students' + (campusEnd ? ' until ' + fmt(campusEnd) + '.' : '.'),
+      links: [{ href: 'courses.html', label: 'Open courses →', primary: true }, { href: 'premium.html', label: 'See paid plans' }]
+    } : {
       tier: isElite ? 'elite' : 'premium', name, planName, validity,
       xp: (userData.xp || 0).toLocaleString(), level: String(levelOf(userData.xp)),
       title: isElite ? 'Your Elite privileges are active' : 'Your Premium plan is active',
@@ -392,7 +412,7 @@ onAuthStateChanged(auth, async (user) => {
         : 'Every premium module and quiz is unlocked for you' + (planExp ? ' until ' + fmt(planExp) + '.' : '.'),
       links: [{ href: 'courses.html', label: 'Open courses →', primary: true }].concat(isElite ? [] : [{ href: 'premium.html', label: 'Upgrade to Elite' }])
     });
-    termLog('sys', (isElite ? 'Elite' : 'Premium') + ' pass verified. Welcome back.');
+    termLog('sys', (campus ? 'Campus' : isElite ? 'Elite' : 'Premium') + ' pass verified. Welcome back.');
   }
 
   // ── RENDER DASHBOARD ──

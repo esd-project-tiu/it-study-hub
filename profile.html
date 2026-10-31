@@ -203,6 +203,7 @@ nav {
 .chip-blue { background: rgba(96,165,250,0.1); border: 1px solid rgba(96,165,250,0.25); color: #60a5fa; }
 .chip-gold { background: rgba(247,183,49,0.1); border: 1px solid rgba(247,183,49,0.25); color: var(--gold); }
 .chip-red  { background: rgba(255,95,86,0.1);  border: 1px solid rgba(255,95,86,0.25);  color: var(--red); }
+.chip-teal { background: rgba(45,212,191,0.1); border: 1px solid rgba(45,212,191,0.3); color: #2dd4bf; }
 .chip-purple { background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.25); color: var(--purple); }
 
 /* Edit profile button in banner */
@@ -608,6 +609,7 @@ nav {
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>ADMIN
           </span>
           <span id="chipPremium" style="display:none;" class="chip chip-gold"><i class="ti ti-star-filled" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> PREMIUM</span>
+          <span id="chipCampus"  style="display:none;" class="chip chip-teal"><i class="ti ti-school" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> CAMPUS</span>
           <span id="chipElite"   style="display:none;" class="chip chip-purple"><i class="ti ti-diamond" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i> ELITE</span>
         </div>
         <div class="banner-actions">
@@ -780,7 +782,7 @@ nav {
 <script src="js/ish-config.js"></script>
 <script type="module">
 import { app } from "/js/firebase.js";
-import { auth, signOutEverywhere, clearSession, writeSession } from "/js/auth.js";
+import { auth, signOutEverywhere, clearSession, writeSession, apiFetch } from "/js/auth.js";
 import { getAuth, onAuthStateChanged, signOut, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, orderBy, query, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-storage.js";
@@ -822,6 +824,12 @@ const PRIVILEGE_DEFS = {
     { icon: '<i class="ti ti-trophy" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(167,139,250,0.08)', title: 'Elite Leaderboard', desc: 'Appear on the exclusive Elite-only leaderboard.' },
     { icon: '<i class="ti ti-robot" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(167,139,250,0.08)', title: 'AI Tutor (Beta)', desc: 'Early access to the AI-powered study assistant.' },
     { icon: '<i class="ti ti-calendar" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(167,139,250,0.08)', title: 'Priority Support', desc: '24h guaranteed response from the IT Study Hub team.' },
+  ],
+  campus: [
+    { icon: '<i class="ti ti-school" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(45,212,191,0.08)', title: 'All 6 Courses', desc: 'C, Java, Python, C++, R and JavaScript are all open for you.' },
+    { icon: '<i class="ti ti-lock-open" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(45,212,191,0.08)', title: 'Modules 7–12 Unlocked', desc: 'Every premium module and its quiz, with nothing to buy.' },
+    { icon: '<i class="ti ti-file-text" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(45,212,191,0.08)', title: 'Premium PDF Notes', desc: 'The later PDF notes that normally come with a paid plan.' },
+    { icon: '<i class="ti ti-calendar-time" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(45,212,191,0.08)', title: 'Campus Access Window', desc: '__CAMPUS_WINDOW__' },
   ],
   premium: [
     { icon: '<i class="ti ti-star-filled" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i>', color: 'rgba(247,183,49,0.08)', title: 'Premium Modules', desc: 'Unlock advanced lectures and in-depth study materials.' },
@@ -940,6 +948,26 @@ window.saveProfile = async function() {
   btn.disabled = false; btn.textContent = 'Save Changes';
 };
 
+// ── CAMPUS ACCESS (TIU students) ──────────────────────────
+// Free access for university-email accounts is worked out by the Worker (never stored on the profile),
+// so this page asks /api/access. Display only: the Worker still checks every request.
+let campusAccess = null;
+async function fetchCampusAccess() {
+  try {
+    const res = await Promise.race([apiFetch('/api/access'), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 6000))]);
+    if (!res || !res.ok) return null;
+    const a = await res.json();
+    return a && a.education === true && a.premium === true ? a : null;
+  } catch (e) { return null; }
+}
+function campusLine() {
+  if (!campusAccess) return '';
+  const end = campusAccess.expiresAt ? new Date(campusAccess.expiresAt) : null;
+  let text = 'Campus access · Techno India University';
+  if (end) text += ' · until ' + end.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ' (' + Math.max(1, Math.ceil((end - Date.now()) / 86400000)) + ' days left)';
+  return `<span class="meta-item">${esc(text)}</span>`;
+}
+
 // ── META ROW (college, DOB, year) ─────────────────────────
 // Plan name, whether it is still active, and when it ends. planExpiresAt is absent for lifetime (Elite) plans.
 const PLAN_NAMES = { basic: 'Starter', pro: 'Pro', elite: 'Elite' };
@@ -974,18 +1002,23 @@ function renderMetaRow() {
   if (userData.dob)         items.push(`<span class="meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${new Date(userData.dob).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>`);
   if (safeUrl(userData.linkedin))    items.push(`<a class="meta-item" href="${esc(safeUrl(userData.linkedin))}" rel="noopener noreferrer" target="_blank" style="text-decoration:none;color:var(--blue);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a>`);
   if (safeUrl(userData.github))      items.push(`<a class="meta-item" href="${esc(safeUrl(userData.github))}" rel="noopener noreferrer" target="_blank" style="text-decoration:none;color:var(--muted2);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a>`);
-  const plan = planLine();
+  const plan = planLine() || campusLine();
   if (plan) items.push(plan);
   row.innerHTML = items.join('');
 }
 
 // ── PRIVILEGES ────────────────────────────────────────────
 function renderPrivileges(role) {
-  const defs = PRIVILEGE_DEFS[role];
+  let defs = PRIVILEGE_DEFS[role];
   if (!defs) return;
+  if (role === 'campus') {
+    const end = campusAccess && campusAccess.expiresAt ? new Date(campusAccess.expiresAt) : null;
+    const text = end ? 'Free until ' + end.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '. The six months started the day you created your account. Plans on the pricing page keep you going after.' : 'Free for six months from the day you created your account.';
+    defs = defs.map(d => ({ ...d, desc: d.desc === '__CAMPUS_WINDOW__' ? text : d.desc }));
+  }
   document.getElementById('privilegesSection').style.display = 'block';
-  const roleColors = { admin:'var(--lime)', premium:'var(--gold)', elite:'var(--purple)' };
-  const roleLabel  = { admin:'Admin', premium:'Premium', elite:'Elite' };
+  const roleColors = { admin:'var(--lime)', premium:'var(--gold)', elite:'var(--purple)', campus:'#2dd4bf' };
+  const roleLabel  = { admin:'Admin', premium:'Premium', elite:'Elite', campus:'Campus' };
   const list = document.getElementById('privilegeList');
   list.innerHTML = defs.map(p => `
     <div class="privilege-row">
@@ -1078,6 +1111,8 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     const info = planInfo();
     const plan = info && info.active ? info.plan : '';   // an expired plan earns no badge
+    // No active paid plan: a Techno India student on the free campus window gets the Campus look instead.
+    if (!plan) campusAccess = await fetchCampusAccess();
     if (plan === 'elite' || plan === 'pro' || plan === 'basic' || plan === 'premium') showPass(plan, info);
     if (plan === 'elite') {
       document.body.classList.add('tier-elite');
@@ -1089,6 +1124,12 @@ onAuthStateChanged(auth, async (user) => {
       document.getElementById('chipPremium').style.display = 'inline-flex';
       document.getElementById('chipLevel').textContent = 'PREMIUM';
       renderPrivileges('premium');
+    } else if (campusAccess) {
+      showPass('campus', null);
+      document.body.classList.add('tier-campus');
+      document.getElementById('chipCampus').style.display = 'inline-flex';
+      document.getElementById('chipLevel').textContent = 'CAMPUS';
+      renderPrivileges('campus');
     }
   }
 
@@ -1108,19 +1149,24 @@ let passUi = null;
 function showPass(plan, info) {
   if (!window.hudPassStage) return;
   const isElite = plan === 'elite';
+  const isCampus = plan === 'campus';
   const fmt = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const campusEnd = isCampus && campusAccess && campusAccess.expiresAt ? new Date(campusAccess.expiresAt) : null;
   const xp = userData.xp || 0;
   const name = (currentUser && currentUser.displayName) || (currentUser && currentUser.email.split('@')[0]) || 'Student';
   passUi = window.hudPassStage(document.getElementById('passStage'), {
-    tier: isElite ? 'elite' : 'premium', name,
-    planName: info ? info.name : (isElite ? 'Elite' : 'Pro'),
-    validity: info && info.exp ? fmt(info.exp) : 'Lifetime',
+    tier: isCampus ? 'campus' : isElite ? 'elite' : 'premium', name,
+    institution: isCampus ? 'Techno India University' : undefined,
+    planName: isCampus ? 'TIU Campus' : info ? info.name : (isElite ? 'Elite' : 'Pro'),
+    validity: isCampus ? (campusEnd ? fmt(campusEnd) : '—') : info && info.exp ? fmt(info.exp) : 'Lifetime',
     xp: xp.toLocaleString(), level: (document.getElementById('xpLevelName').textContent || '—').replace(/^#/, ''),
-    title: isElite ? 'Your Elite privileges are active' : 'Your Premium plan is active',
-    desc: isElite
+    title: isCampus ? 'Your Campus Pass is active' : isElite ? 'Your Elite privileges are active' : 'Your Premium plan is active',
+    desc: isCampus
+      ? 'Every course, module and quiz is unlocked free for Techno India University students' + (campusEnd ? ' until ' + fmt(campusEnd) + '.' : '.')
+      : isElite
       ? 'Unlimited access to every course and module, priority support, early-feature previews and the exclusive Elite leaderboard.'
       : 'Every premium module and quiz is unlocked for you' + (info && info.exp ? ' until ' + fmt(info.exp) + '.' : '.'),
-    links: [{ href: 'courses.html', label: 'Open courses →', primary: true }, { href: 'global.html', label: 'Global dashboard' }].concat(isElite ? [] : [{ href: 'premium.html', label: 'Upgrade to Elite' }])
+    links: [{ href: 'courses.html', label: 'Open courses →', primary: true }, { href: 'global.html', label: 'Global dashboard' }].concat(isElite ? [] : [{ href: 'premium.html', label: isCampus ? 'See paid plans' : 'Upgrade to Elite' }])
   });
 }
 

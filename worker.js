@@ -1001,7 +1001,7 @@ export async function getAccess(request, env) {
     // so the Worker creates it here with the service account. Its createTime is then the fixed start of the free window.
     // If it cannot be created or read back, nothing is granted.
     doc = await createProfile(env, claims, verifiedEmail).catch(() => null);
-    if (!doc) return { uid, plan: "", premium: false, admin: false, courses: [], mayChoose: false, expiresAt: null };
+    if (!doc) return { uid, plan: "", premium: false, admin: false, courses: [], mayChoose: false, expiresAt: null, education: false };
   } else {
     if (!res.ok) throw new Error("Firestore read failed: " + res.status);
     doc = await res.json();
@@ -1046,7 +1046,9 @@ export async function getAccess(request, env) {
   // Which end date the page should show: a paid plan's own expiry, unless the free institution window runs longer.
   let shownExpiry = planActive && !admin ? expiresAt : null;
   if (education && !admin && (!planActive || (expiresMs !== null && expiresMs < Date.parse(eduEnds)))) shownExpiry = eduEnds;
-  return { uid, plan, admin, premium: planActive || admin || education, courses, mayChoose, expiresAt: shownExpiry };
+  // `education` = this person's access comes from the institution-email window (the pages use it for the Campus look).
+  // It is true only while that window is open, and never for an admin or someone whose paid plan is active (those keep their own look).
+  return { uid, plan, admin, premium: planActive || admin || education, courses, mayChoose, expiresAt: shownExpiry, education: education && !admin && !planActive };
 }
 
 function requireStore(env) {
@@ -1056,7 +1058,7 @@ function requireStore(env) {
 
 async function accessRoute(request, env) {
   const a = await getAccess(request, env);
-  return json({ premium: a.premium, plan: a.plan, courses: a.courses, mayChoose: a.mayChoose, expiresAt: a.expiresAt });
+  return json({ premium: a.premium, plan: a.plan, courses: a.courses, mayChoose: a.mayChoose, expiresAt: a.expiresAt, education: a.education === true });
 }
 
 // Premium is not enough: the plan must also cover this course (Starter = two chosen courses).
