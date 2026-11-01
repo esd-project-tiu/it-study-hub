@@ -1256,3 +1256,11 @@ body.terms-body { padding: 60px 48px; display: flex; justify-content: center; mi
 .terms-footer-note  { margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); font-family: var(--ff-mono); }
 
 @media (max-width: 900px) { .layout.legal-layout { grid-template-columns: 1fr; } .sidebar.legal-sidebar { display: none; } .main.legal-main { padding: 24px; } }
+
+/* Signed-in chip: a pill with a round initials avatar and a drawn chevron */
+.user-avatar-btn { border-radius: 999px; padding: 4px 14px 4px 4px; gap: 10px; background: rgba(255,255,255,0.03); transition: border-color .2s, background .2s, box-shadow .2s; }
+.user-avatar-btn:hover { background: rgba(200,241,53,0.06); box-shadow: 0 0 0 3px rgba(200,241,53,0.08); }
+.avatar-circle { width: 32px; height: 32px; font-family: var(--ff-body, "DM Sans", system-ui, sans-serif); font-size: 12px; font-weight: 700; letter-spacing: .3px; box-shadow: inset 0 0 0 2px rgba(5,5,10,0.55), 0 0 0 1.5px rgba(200,241,53,0.45); }
+.avatar-name { font-family: var(--ff-body, "DM Sans", system-ui, sans-serif); font-size: 14px; font-weight: 600; letter-spacing: .2px; max-width: 110px; }
+.avatar-chevron { font-size: 0; width: 7px; height: 7px; border-right: 1.6px solid var(--muted2, #b3b5c9); border-bottom: 1.6px solid var(--muted2, #b3b5c9); transform: translateY(-2px) rotate(45deg); transition: transform .2s, border-color .2s; }
+.user-avatar-btn:hover .avatar-chevron, .user-avatar-btn:focus-within .avatar-chevron { transform: translateY(1px) rotate(225deg); border-color: var(--lime); }

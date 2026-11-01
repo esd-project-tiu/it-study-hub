@@ -307,7 +307,7 @@ nav {
 /* ══════════════════════════════════════════════════
    HOMEPAGE SECTIONS (the nav above is the site's original nav)
    Black page, lime accent, Bebas Neue for big headings, DM Sans for text, JetBrains Mono for code and numbers.
-   Motion is purposeful: the hero tree, the scroll-driven sort, the roadmap. Nothing fades in for its own sake.
+   Motion is purposeful: the hero path search, the scroll-driven sort, the roadmap. Nothing fades in for its own sake.
 ══════════════════════════════════════════════════ */
 body.home { background: var(--bg, #05050a); color: var(--text, #f0f0f8); font-family: 'DM Sans', system-ui, sans-serif; line-height: 1.65; }
 body.home::before, body.home::after, body.home nav::after { display: none; }
@@ -469,7 +469,8 @@ footer { border-top: 1px solid var(--border, rgba(255,255,255,0.08)); background
 .footer-links a:hover, .footer-bottom a:hover { color: var(--lime); text-decoration: underline; }
 .footer-bottom { max-width: var(--page); margin: 0 auto; padding: 18px 48px 28px; border-top: 1px solid var(--border, rgba(255,255,255,0.08)); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; font-size: 13px; color: var(--muted, #8a8ca3); }
 .footer-bottom a { margin-right: 16px; font-size: 13px; }
-.footer-legal a { margin: 0 0 0 16px; }
+.footer-legal { flex: 1 0 100%; order: 3; text-align: center; }
+.footer-legal a { margin: 0 10px; }
 
 /* ── Responsive ── */
 @media (max-width: 900px) {
@@ -539,3 +540,11 @@ footer { border-top: 1px solid var(--border, rgba(255,255,255,0.08)); background
   .campus-row { grid-template-columns: 1fr; }
   .campus-row div, .campus-row div + div { padding: 18px 0; border-left: 0; }
 }
+
+/* Signed-in chip: a pill with a round initials avatar and a drawn chevron */
+.user-avatar-btn { border-radius: 999px; padding: 4px 14px 4px 4px; gap: 10px; background: rgba(255,255,255,0.03); transition: border-color .2s, background .2s, box-shadow .2s; }
+.user-avatar-btn:hover { background: rgba(200,241,53,0.06); box-shadow: 0 0 0 3px rgba(200,241,53,0.08); }
+.avatar-circle { width: 32px; height: 32px; font-family: var(--ff-body, "DM Sans", system-ui, sans-serif); font-size: 12px; font-weight: 700; letter-spacing: .3px; box-shadow: inset 0 0 0 2px rgba(5,5,10,0.55), 0 0 0 1.5px rgba(200,241,53,0.45); }
+.avatar-name { font-family: var(--ff-body, "DM Sans", system-ui, sans-serif); font-size: 14px; font-weight: 600; letter-spacing: .2px; max-width: 110px; }
+.avatar-chevron { font-size: 0; width: 7px; height: 7px; border-right: 1.6px solid var(--muted2, #b3b5c9); border-bottom: 1.6px solid var(--muted2, #b3b5c9); transform: translateY(-2px) rotate(45deg); transition: transform .2s, border-color .2s; }
+.user-avatar-btn:hover .avatar-chevron, .user-avatar-btn:focus-within .avatar-chevron { transform: translateY(1px) rotate(225deg); border-color: var(--lime); }
