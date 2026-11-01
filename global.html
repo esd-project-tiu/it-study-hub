@@ -597,7 +597,7 @@ function avgPct(scores, keys) {
 }
 
 // ── LOGOUT ──
-window.handleLogout = () => signOutEverywhere();
+window.handleLogout = async () => { if (window.ishConfirmSignOut && !(await window.ishConfirmSignOut())) return; signOutEverywhere(); };
 </script>
 
 <script>
@@ -611,5 +611,6 @@ document.querySelectorAll('a,button').forEach(el=>{el.addEventListener('mouseent
 <script src="js/ish-cursor-guard.js" defer></script>
 <script src="js/ish-a11y.js" defer></script>
 <script src="js/ish-consent.js" defer></script>
+<script src="/js/ish-confirm.js" defer></script>
 </body>
 </html>

@@ -1558,6 +1558,7 @@ function updateAuthUI(){
 }
 async function handleLogout(){
   document.getElementById('userDropdown').classList.remove('open');
+  if (window.ishConfirmSignOut && !(await window.ishConfirmSignOut())) return;
   try {
     const { signOutEverywhere } = await import('/js/auth.js');
     await signOutEverywhere({ redirect: 'index.html' });
@@ -1579,5 +1580,6 @@ updateAuthUI();
 </script>
 <script src="js/ish-cursor-guard.js" defer></script>
 <script src="js/ish-a11y.js" defer></script>
+<script src="/js/ish-confirm.js" defer></script>
 </body>
 </html>
