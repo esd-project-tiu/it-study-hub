@@ -12,7 +12,7 @@ C · Java · Python · C++ · R · JavaScript
 ![Stack](https://img.shields.io/badge/STACK-HTML%20·%20CSS%20·%20JS-c8f135?style=flat-square&labelColor=05050a)
 ![Backend](https://img.shields.io/badge/BACKEND-1%20Cloudflare%20Worker-c8f135?style=flat-square&labelColor=05050a)
 ![Frameworks](https://img.shields.io/badge/FRAMEWORKS-0-c8f135?style=flat-square&labelColor=05050a)
-![License](https://img.shields.io/badge/LICENSE-Apache%202.0-c8f135?style=flat-square&labelColor=05050a)
+![License](https://img.shields.io/badge/LICENSE-All%20Rights%20Reserved-c8f135?style=flat-square&labelColor=05050a)
 ![ESD](https://img.shields.io/badge/TIU-ESD%202026-c8f135?style=flat-square&labelColor=05050a)
 
 </div>
@@ -369,12 +369,12 @@ curl -H "X-Setup-Key: <OTP_SECRET>" https://<your-domain>/api/setup-check
 
 Four B.Sc IT students, Techno India University, Kolkata. ESD group project 2026.
 
-| Role | Name | Scope |
+| Role | Name | What they actually did |
 |---|---|---|
-| Founder & Lead Developer | **Dithsa Dutta** | Full stack · Firebase Auth and Firestore · quiz system · payments · UI · deployment |
-| Content & Curriculum | **Mithila Rani Saha** | Course content · blog writing · learning material |
-| Research & Strategy | **Snehanshu Sarkar** | Technical research · feature planning · QA |
-| Documentation | **Argha Paul** | Project docs · presentations · reporting |
+| Founder & Developer | **Dithsa Dutta** | Built the entire platform: UI, front end, Firebase Auth and Firestore, quiz system, payments, deployment. Author of every commit in the repository. |
+| Content Contributor & Blog Designer | **Mithila Rani Saha** | Supplied the 72 PDF study modules shared on the file share and designs the cover images for the blog posts. |
+| Course Author & Blog Writer | **Snehanshu Sarkar** | Wrote the 72 course modules across the 6 subjects and the blog posts credited to him. |
+| Group Member | **Argha Paul** | Member of the ESD project group |
 
 ---
 
@@ -390,19 +390,28 @@ payments / admin    admin@itstudyhub.dpdns.org
 ## LICENSE
 
 ```text
-Copyright (c) 2026 IT Study Hub — Techno India University
+Copyright (c) 2026 Dithsa Dutta. All rights reserved.
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+This software, including all source code, course content, quizzes,
+designs, logos and other assets (the "Software"), is the exclusive
+property of Dithsa Dutta.
 
-    https://www.apache.org/licenses/LICENSE-2.0
+No permission is granted to copy, clone, fork, modify, merge, publish,
+distribute, sublicense, sell, host, or create derivative works of the
+Software, in whole or in part, or to use it for any purpose, without
+prior written permission from the copyright holder.
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+Access to the live website at itstudyhub.dpdns.org is granted to end
+users for personal, non-commercial learning only, subject to the
+site's Terms. Scraping, reverse engineering, and redistribution of
+course content are prohibited.
+
+Third-party components, including bundled fonts, remain under their
+own respective licenses.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Contact: contact@itstudyhub.dpdns.org
 ```
 
 <div align="center">
