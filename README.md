@@ -373,7 +373,7 @@ Four B.Sc IT students, Techno India University, Kolkata. ESD group project 2026.
 |---|---|---|
 | Founder & Developer | **Dithsa Dutta** | Built the entire platform: UI, front end, Firebase Auth and Firestore, quiz system, payments, deployment. Author of every commit in the repository. |
 | Content Contributor & Blog Designer | **Mithila Rani Saha** | Supplied the 72 PDF study modules shared on the file share and designs the cover images for the blog posts. |
-| Course Author & Blog Writer | **Snehanshu Sarkar** | Wrote the 72 course modules across the 6 subjects and the blog posts credited to him. |
+| Course Author & Blog Writer | **Snehanshu Sarkar** | Wrote the 72 course modules across the 6 subjects and wrote the blog posts. |
 | Group Member | **Argha Paul** | Member of the ESD project group |
 
 ---

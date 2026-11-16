@@ -1,6 +1,7 @@
 {
   "name": "it-study-hub",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "test": "node tests/worker.test.mjs && node tests/shared.test.mjs && node tests/site.test.mjs"
