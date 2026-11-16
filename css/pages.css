@@ -666,6 +666,7 @@ body.global-grid-bg::after {
 .mentor-card:hover .mentor-photo { border-color: var(--lime); transform: scale(1.05); box-shadow: 0 0 20px var(--lime-glow); }
 .mentor-name { font-family: var(--ff-display); font-size: 18px; font-weight: 700; }
 .mentor-role { font-family: var(--ff-mono); font-size: 10px; color: var(--lime); text-transform: uppercase; margin-top: 4px; }
+.mentor-desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 10px auto 0; max-width: 240px; }
 
 @media (max-width: 900px) { .content-grid { grid-template-columns: 1fr; } .main.about-main { padding: 24px; } }
 
