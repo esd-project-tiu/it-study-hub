@@ -1,0 +1,46 @@
+/* ════════════════════════════════════════════════════════════════
+   ONE TYPE SYSTEM for the whole site (loaded last on every page)
+     Headings .......... Syne (800)      — same as the logo
+     Text .............. DM Sans
+     Labels / code ..... JetBrains Mono
+   No other font families are used.
+════════════════════════════════════════════════════════════════ */
+:root{
+  --ff-display:'Syne',system-ui,sans-serif;
+  --ff-body:'DM Sans',system-ui,sans-serif;
+  --ff-mono:'JetBrains Mono',ui-monospace,monospace;
+  --ff-crown:'Syne',system-ui,sans-serif;
+}
+
+/* all page titles and section titles */
+h1,h2{font-family:'Syne',system-ui,sans-serif}
+
+/* ── Home page ── */
+.hero h1{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(30px,4.3vw,70px);line-height:1.04;letter-spacing:-.03em;text-transform:none}
+.display{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(28px,4vw,56px);line-height:1.06;letter-spacing:-.025em;text-transform:none}
+.lang-name{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(24px,2.6vw,36px);line-height:1.05;letter-spacing:-.01em}
+.road-title{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:26px;letter-spacing:-.01em}
+.mq-score{font-family:'Syne',system-ui,sans-serif;font-weight:700;font-size:22px;letter-spacing:0}
+.plan-row dd,.campus-row dd{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(26px,2.6vw,38px);letter-spacing:-.02em}
+.prac-stats dt{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:40px;letter-spacing:-.02em}
+.founder-mark{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:54px}
+
+/* ── Blog ── */
+.b-hero h1{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(34px,5.4vw,80px);line-height:1.02;letter-spacing:-.03em;text-transform:none}
+.b-stats dd{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(26px,3vw,38px);letter-spacing:-.02em}
+.b-list-head .display{font-size:clamp(26px,3vw,40px)}
+.empty .display{font-size:clamp(22px,3vw,34px)}
+.b-finale .display{font-size:clamp(30px,5vw,64px)}
+.feat-title{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(26px,3vw,44px);line-height:1.08;letter-spacing:-.02em;text-transform:none}
+.a-title{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(30px,4.6vw,64px);line-height:1.06;letter-spacing:-.025em;text-transform:none}
+.ring-pct{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:30px}
+.prose h2{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(22px,2.4vw,32px);line-height:1.15;letter-spacing:-.01em;text-transform:none}
+
+/* ── Premium ── */
+.prem-title{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(38px,5.6vw,76px);line-height:1.02;letter-spacing:-.03em}
+.prem-stat-val{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:28px}
+.pc-amount{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:42px;letter-spacing:-.02em}
+.prem-cta-title{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(28px,3.6vw,46px);line-height:1.06;letter-spacing:-.02em}
+
+/* ── 404 ── */
+.big-num{font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:clamp(90px,20vw,160px);letter-spacing:-.04em}
