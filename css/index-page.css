@@ -329,7 +329,7 @@ main { display: block; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ── 1. Hero ── */
-.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; padding: 110px 48px 52px; overflow: hidden; isolation: isolate; }
+.hero { position: relative; min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); display: flex; align-items: center; padding: 56px 48px; overflow: hidden; isolation: isolate; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(rgba(200,241,53,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(200,241,53,0.05) 1px, transparent 1px); background-size: 72px 72px; -webkit-mask-image: radial-gradient(ellipse at 70% 45%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse at 70% 45%, #000 0%, transparent 70%); }
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 60% at 15% 85%, rgba(5,5,10,0.92), transparent 70%), linear-gradient(to top, #05050a 0%, transparent 28%); }
@@ -479,7 +479,7 @@ footer { border-top: 1px solid var(--border, rgba(255,255,255,0.08)); background
   .nav-hamburger { display: flex; }
   .nav-mobile-drawer { display: flex; }
   .wrap { padding: 0 20px; }
-  .hero { padding: 100px 20px 44px; }
+  .hero { align-items: flex-end; padding: 48px 20px 44px; }
   .hero::before { -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000, transparent 75%); mask-image: radial-gradient(ellipse at 50% 35%, #000, transparent 75%); }
   .run-stage { padding: 76px 20px 16px; gap: 12px; }
   .run-grid { grid-template-columns: 1fr; gap: 12px; }
