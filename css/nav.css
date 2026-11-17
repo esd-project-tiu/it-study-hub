@@ -1,0 +1,146 @@
+/* ════════════════════════════════════════════════════════════════
+   UNIFIED SITE HEADER — one look, one font set, every page.
+   All rules are scoped to nav.ish-nav so older per-page nav CSS
+   cannot change it. Markup + behaviour: see js/nav.js
+════════════════════════════════════════════════════════════════ */
+nav.ish-nav{
+  position:sticky;top:0;left:auto;right:auto;z-index:100;
+  display:flex;align-items:center;gap:24px;
+  width:100%;height:64px;margin:0;padding:0 48px;box-sizing:border-box;
+  background:rgba(4,4,10,.88);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  border:0;border-bottom:1px solid var(--border,rgba(255,255,255,.08));
+}
+nav.ish-nav .nav-logo{
+  order:0;display:inline-flex;align-items:center;gap:10px;flex-shrink:0;
+  font-family:'Syne',system-ui,sans-serif;font-size:15px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+  color:var(--text,#f0f0f5);text-decoration:none;
+}
+nav.ish-nav .nav-logo span{color:var(--lime,#c8f135)}
+nav.ish-nav .nav-logo-mark{width:28px;height:28px;margin:0;flex-shrink:0}
+nav.ish-nav .admin-badge-nav{margin-left:2px}
+
+nav.ish-nav .nav-links{
+  order:1;flex:1;display:flex;align-items:center;justify-content:center;gap:28px;
+  list-style:none;margin:0;padding:0;
+}
+nav.ish-nav .nav-links li{list-style:none;margin:0;padding:0}
+nav.ish-nav .nav-link{
+  display:inline-flex;align-items:center;gap:5px;min-height:44px;
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:400;
+  letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
+  color:var(--muted2,#b3b5c9);text-decoration:none;transition:color .2s,text-shadow .2s;
+}
+nav.ish-nav .nav-link:hover,
+nav.ish-nav .nav-link.nav-active{color:var(--lime,#c8f135)}
+nav.ish-nav .nav-link.nav-active{font-weight:600}
+nav.ish-nav .nav-link.nav-premium-link,
+nav.ish-nav .nav-link.nav-premium-link:hover{color:var(--gold,#f7b731)}
+nav.ish-nav .nav-link.nav-premium-link:hover{text-shadow:0 0 12px rgba(247,183,49,.4)}
+nav.ish-nav .nav-premium-svg{width:13px;height:13px;flex-shrink:0}
+
+nav.ish-nav .nav-auth{order:2;display:flex;align-items:center;gap:12px;margin-left:0;flex-shrink:0}
+nav.ish-nav #navUserLabel{display:none!important}
+nav.ish-nav .btn-nav-login{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:4px;
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;
+  letter-spacing:.05em;text-transform:uppercase;text-decoration:none;white-space:nowrap;
+  color:var(--lime,#c8f135);background:transparent;border:1px solid rgba(200,241,53,.3);
+  cursor:pointer;transition:background .2s,border-color .2s;
+}
+nav.ish-nav .btn-nav-login:hover{background:rgba(200,241,53,.08);border-color:rgba(200,241,53,.6)}
+nav.ish-nav .btn-nav-login svg{width:12px;height:12px}
+
+nav.ish-nav .user-avatar-btn{
+  position:relative;display:none;align-items:center;gap:10px;cursor:pointer;
+  padding:4px 14px 4px 4px;border-radius:999px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border2,rgba(255,255,255,.14));
+  transition:border-color .2s,background .2s,box-shadow .2s;
+}
+nav.ish-nav .user-avatar-btn:hover,
+nav.ish-nav .user-avatar-btn:focus-visible{border-color:var(--lime,#c8f135);background:rgba(200,241,53,.06);box-shadow:0 0 0 3px rgba(200,241,53,.08);outline:none}
+nav.ish-nav .avatar-circle{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-family:'DM Sans',system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.3px;color:#000;
+  background:linear-gradient(135deg,var(--lime,#c8f135),#88c100);
+  box-shadow:inset 0 0 0 2px rgba(5,5,10,.55),0 0 0 1.5px rgba(200,241,53,.45);
+}
+nav.ish-nav .avatar-name{
+  max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:'DM Sans',system-ui,sans-serif;font-size:14px;font-weight:600;letter-spacing:.2px;color:var(--text,#f0f0f5);
+}
+nav.ish-nav .avatar-chevron{
+  width:7px;height:7px;font-size:0;border-right:1.6px solid var(--muted2,#b3b5c9);border-bottom:1.6px solid var(--muted2,#b3b5c9);
+  transform:translateY(-2px) rotate(45deg);transition:transform .2s,border-color .2s;
+}
+nav.ish-nav .user-avatar-btn:hover .avatar-chevron,
+nav.ish-nav .user-avatar-btn.open .avatar-chevron{transform:translateY(1px) rotate(225deg);border-color:var(--lime,#c8f135)}
+
+nav.ish-nav .user-dropdown{
+  position:absolute;top:calc(100% + 8px);right:0;z-index:200;min-width:200px;padding:6px;border-radius:10px;
+  background:var(--surface,#0e0e18);border:1px solid var(--border2,rgba(255,255,255,.14));
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  opacity:0;pointer-events:none;transform:translateY(-6px);transition:all .2s ease;
+}
+nav.ish-nav .user-dropdown.open{opacity:1;pointer-events:auto;transform:translateY(0)}
+nav.ish-nav .dd-header{padding:10px 12px 12px;margin-bottom:6px;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}
+nav.ish-nav .dd-email{display:block;margin-bottom:2px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.5px;color:var(--muted,#8a8ca3)}
+nav.ish-nav .dd-name{font-family:'DM Sans',system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--text,#f0f0f5)}
+nav.ish-nav .dd-item{
+  display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:6px;
+  font-family:'DM Sans',system-ui,sans-serif;font-size:13px;text-align:left;text-decoration:none;
+  color:var(--muted2,#b3b5c9);background:transparent;cursor:pointer;transition:all .15s;
+}
+nav.ish-nav .dd-item:hover{background:var(--surface2,#14141f);color:var(--text,#f0f0f5)}
+nav.ish-nav .dd-item.danger:hover{background:rgba(255,95,86,.1);color:#ff5f56}
+nav.ish-nav .dd-item svg{width:14px;height:14px;flex-shrink:0}
+nav.ish-nav .dd-sep{height:1px;margin:6px 0;background:var(--border,rgba(255,255,255,.08))}
+
+nav.ish-nav .nav-hamburger{
+  order:3;display:none;flex-direction:column;justify-content:center;gap:5px;flex-shrink:0;
+  width:36px;height:36px;padding:8px;border-radius:6px;cursor:pointer;
+  background:transparent;border:1px solid var(--border2,rgba(255,255,255,.14));transition:border-color .2s;
+}
+nav.ish-nav .nav-hamburger:hover{border-color:var(--lime,#c8f135)}
+nav.ish-nav .nav-hamburger span{display:block;width:100%;height:1.5px;border-radius:2px;background:var(--text,#f0f0f5);transition:all .25s ease}
+nav.ish-nav .nav-hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+nav.ish-nav .nav-hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+nav.ish-nav .nav-hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* mobile drawer */
+.nav-mobile-drawer{
+  display:none;position:fixed;inset:0;z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:rgba(5,5,10,.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+.nav-mobile-drawer.open{opacity:1;pointer-events:auto}
+.nav-mobile-drawer a{
+  padding:6px 0;font-family:'Syne',system-ui,sans-serif;font-size:30px;font-weight:800;letter-spacing:2px;
+  color:var(--muted2,#b3b5c9);text-decoration:none;text-transform:uppercase;transition:color .2s;
+}
+.nav-mobile-drawer a:hover,.nav-mobile-drawer a.nav-active{color:var(--lime,#c8f135)}
+.nav-mobile-drawer a.nav-premium-link{color:var(--gold,#f7b731)}
+.nav-mobile-drawer .nav-premium-svg{width:20px;height:20px;margin-right:8px;vertical-align:-2px}
+.nav-mobile-close{
+  position:absolute;top:22px;right:22px;background:none;border:0;cursor:pointer;
+  font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted,#8a8ca3);
+}
+
+@media (max-width:1100px){
+  nav.ish-nav{padding:0 20px;gap:12px}
+  nav.ish-nav .nav-links{display:none}
+  nav.ish-nav .nav-auth{margin-left:auto}
+  nav.ish-nav .nav-hamburger{display:flex}
+  .nav-mobile-drawer{display:flex}
+}
+@media (max-width:480px){
+  nav.ish-nav .nav-logo{font-size:14px;gap:8px}
+  nav.ish-nav .avatar-name,nav.ish-nav .avatar-chevron{display:none}
+  nav.ish-nav .user-avatar-btn{padding:3px}
+  nav.ish-nav .admin-badge-nav{display:none}
+  nav.ish-nav .btn-nav-login{padding:6px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  nav.ish-nav *,.nav-mobile-drawer{transition:none!important}
+}
