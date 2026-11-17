@@ -31,7 +31,7 @@ body.blog :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; 
 .read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 130; background: var(--lime); box-shadow: 0 0 14px var(--lime); transition: width .08s linear; }
 
 /* ══════════ BLOG LISTING ══════════ */
-.b-hero { position: relative; padding: 150px 0 64px; overflow: hidden; isolation: isolate; }
+.b-hero { position: relative; padding: 88px 0 56px; overflow: hidden; isolation: isolate; }
 .b-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(rgba(200,241,53,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(200,241,53,.05) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse 80% 90% at 20% 30%, #000, transparent 75%); mask-image: radial-gradient(ellipse 80% 90% at 20% 30%, #000, transparent 75%); }
 .b-hero::after { content: ''; position: absolute; z-index: -1; width: 640px; height: 640px; right: -180px; top: -200px; background: radial-gradient(circle, rgba(200,241,53,.13), transparent 65%); pointer-events: none; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--lime); }
@@ -74,7 +74,7 @@ body.blog :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; 
 .t-trend { --tint: rgba(247,183,49,.2); } .t-tutorial { --tint: rgba(67,233,123,.18); } .t-career { --tint: rgba(96,165,250,.2); } .t-tips { --tint: rgba(167,139,250,.2); }
 
 /* Toolbar */
-.b-bar { position: sticky; top: 61px; z-index: 50; background: rgba(5,5,10,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.b-bar { position: sticky; top: 64px; z-index: 50; background: rgba(5,5,10,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .b-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
 .chips::-webkit-scrollbar { display: none; }
@@ -92,7 +92,7 @@ body.blog :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; 
 .card { display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.02); text-decoration: none; color: inherit; transition: border-color .25s, transform .25s, box-shadow .25s, background .25s; opacity: 0; transform: translateY(14px); }
 .card.in { opacity: 1; transform: none; transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s, background .25s; }
 .card.in:hover { transform: translateY(-4px); border-color: rgba(200,241,53,.5); background: rgba(200,241,53,.03); box-shadow: 0 22px 60px rgba(0,0,0,.5), 0 0 40px rgba(200,241,53,.06); }
-.thumb { height: 150px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.thumb { aspect-ratio: 16 / 9; border-bottom: 1px solid rgba(255,255,255,.08); }
 .thumb svg { width: 58px; height: 58px; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
 .card:hover .thumb svg { transform: scale(1.14) rotate(-4deg); }
 .thumb .tag { position: absolute; left: 14px; top: 14px; background: rgba(5,5,10,.72); }
@@ -112,7 +112,7 @@ body.blog :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; 
 .empty p { margin: 0 0 22px; color: var(--muted2); }
 
 /* ══════════ ARTICLE ══════════ */
-.a-head { position: relative; padding: 128px 0 40px; overflow: hidden; isolation: isolate; }
+.a-head { position: relative; padding: 80px 0 40px; overflow: hidden; isolation: isolate; }
 .a-head::before { content: ''; position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(rgba(200,241,53,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(200,241,53,.045) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse 70% 100% at 25% 0%, #000, transparent 75%); mask-image: radial-gradient(ellipse 70% 100% at 25% 0%, #000, transparent 75%); }
 .a-head::after { content: ''; position: absolute; z-index: -1; width: 560px; height: 560px; right: -160px; top: -220px; background: radial-gradient(circle, rgba(200,241,53,.1), transparent 65%); }
 .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .5px; color: var(--muted); }
@@ -163,7 +163,7 @@ body.blog :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; 
 .prose p { margin: 0 0 1.35em; }
 .prose strong { color: var(--text); font-weight: 600; }
 .prose a { color: var(--lime); }
-.prose h2 { counter-increment: sec; display: flex; align-items: baseline; gap: 16px; margin: 2.4em 0 .7em; padding-top: 1.1em; border-top: 1px solid var(--border); font-family: var(--ff-display); font-weight: 400; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: .015em; text-transform: uppercase; color: var(--text); scroll-margin-top: 90px; }
+.prose h2 { counter-increment: sec; display: flex; align-items: baseline; gap: 16px; margin: 1.9em 0 .6em; padding-top: .9em; border-top: 1px solid var(--border); font-family: var(--ff-display); font-weight: 400; font-size: clamp(30px, 3.6vw, 46px); line-height: 1; letter-spacing: .015em; text-transform: uppercase; color: var(--text); scroll-margin-top: 90px; }
 .prose h2::before { content: counter(sec, decimal-leading-zero); flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 1px; color: var(--lime); transform: translateY(-.4em); }
 .prose > h2:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
 .prose h3 { margin: 2em 0 .6em; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--text); }
@@ -233,7 +233,7 @@ body.blog :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; 
   .b-hero { padding: 116px 0 48px; }
   .a-head { padding: 108px 0 28px; }
   .feat-body { padding: 28px 22px 26px; }
-  .b-bar { top: 61px; }
+  .b-bar { top: 64px; }
   .b-count { display: none; }
   .b-list { padding: 40px 0 72px; }
   .b-finale { padding: 80px 0 88px; }
@@ -258,3 +258,20 @@ body.blog :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; 
 }
 
 .chip[aria-pressed="true"] .n { opacity: .85; color: #0a0d02; }
+
+/* ══════════ COVER IMAGES + POLISH ══════════
+   Cover images live in img/blog/<slug>.jpg (.png / .webp also work). Without one, the icon art stays. */
+.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.thumb.has-cover svg, .feat-art.has-cover svg { display: none; }
+.thumb.has-cover::before, .feat-art.has-cover::before { display: none; }
+.thumb.has-cover::after, .feat-art.has-cover::after { z-index: 1; background: linear-gradient(to top, rgba(5,5,10,.55), transparent 45%); }
+.card:hover .cover, .feat:hover .cover { transform: scale(1.05); }
+.thumb .tag, .feat-art .tag { z-index: 2; }
+.avatar-logo { background: #0b0e05; border: 1px solid rgba(200,241,53,.4); padding: 4px; box-sizing: border-box; }
+.avatar-logo img { width: 100%; height: 100%; display: block; }
+.a-cover { display: none; margin: 0 0 36px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; overflow: hidden; background: #0a0c13; }
+.a-cover.has-cover { display: block; }
+.a-cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.card-body { padding: 22px 24px 20px; gap: 12px; }
+.card-title { font-size: 19px; line-height: 1.28; }
+@media (max-width: 640px) { .card-body { padding: 18px 18px 16px; } .card-title { font-size: 18px; } }
