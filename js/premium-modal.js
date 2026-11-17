@@ -104,7 +104,7 @@ if (!document.getElementById('pm-styles')) {
       margin-bottom: 10px;
     }
     .pm-title {
-      font-family: 'Bebas Neue', 'Syne', sans-serif;
+      font-family: 'Syne', sans-serif;
       font-size: clamp(32px, 5vw, 52px);
       color: #f0f0f8; line-height: 1;
       margin-bottom: 10px;
@@ -145,7 +145,7 @@ if (!document.getElementById('pm-styles')) {
     .pm-price-row { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
     .pm-rupee { font-size: 18px; color: #9090a8; margin-bottom: 2px; }
     .pm-amount {
-      font-family: 'Bebas Neue', 'Syne', sans-serif;
+      font-family: 'Syne', sans-serif;
       font-size: 48px; line-height: 1; color: #f0f0f8;
     }
     .pm-period { font-size: 12px; color: #6b6b80; margin-left: 4px; }
@@ -373,7 +373,7 @@ function pmShowSuccess(planName, planId) {
   modal.innerHTML = `
     <div style="text-align:center; padding:60px 20px;">
       <div style="font-size:56px; margin-bottom:20px;"><i class="ti ti-confetti" aria-hidden="true" style="font-size:16px;vertical-align:-2px;"></i></div>
-      <h2 style="font-family:'Bebas Neue','Syne',sans-serif; font-size:36px; color:#c8f135; margin-bottom:12px;">WELCOME TO ${planName.toUpperCase()}!</h2>
+      <h2 style="font-family:'Syne',sans-serif; font-size:36px; color:#c8f135; margin-bottom:12px;">WELCOME TO ${planName.toUpperCase()}!</h2>
       <p style="color:#9090a8; font-size:14px; margin-bottom:28px;">Your premium access is now active. All locked content is unlocked.</p>
       <button class="pm-btn pm-btn-lime" style="max-width:240px;margin:0 auto;" onclick="window.location.href='thank-you.html?plan=' + encodeURIComponent('${planName}');">START LEARNING →</button>
     </div>`;
@@ -385,7 +385,7 @@ function pmShowMessage(title, text) {
   if (!modal) { alert(title + '\n\n' + text); return; }
   modal.innerHTML = `
     <div style="text-align:center; padding:60px 20px;">
-      <h2 style="font-family:'Bebas Neue','Syne',sans-serif; font-size:32px; color:#f0f0f8; margin-bottom:12px;"></h2>
+      <h2 style="font-family:'Syne',sans-serif; font-size:32px; color:#f0f0f8; margin-bottom:12px;"></h2>
       <p style="color:#9090a8; font-size:14px; margin-bottom:28px;"></p>
       <button class="pm-btn pm-btn-lime" style="max-width:240px;margin:0 auto;" onclick="window.closePremiumModal(); location.reload();">REFRESH</button>
     </div>`;
