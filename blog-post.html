@@ -25,60 +25,53 @@
 <link rel="stylesheet" href="css/global.css">
 <link rel="stylesheet" href="css/index-page.css">
 <link rel="stylesheet" href="css/blog.css">
+<link rel="stylesheet" href="css/nav.css">
 </head>
 
 <body class="blog">
 <div class="read-progress" id="readProgress" aria-hidden="true"></div>
-<nav>
-  <a href="index.html" class="nav-logo"><img src="/img/logo-mark.svg" alt="" width="28" height="28" class="nav-logo-mark" style="width:28px;height:28px;vertical-align:middle;margin-right:0px;flex-shrink:0">IT STUDY HUB</a>
+<nav class="ish-nav" aria-label="Main">
+  <a href="index.html" class="nav-logo"><img src="/img/logo-mark.svg" alt="" width="28" height="28" class="nav-logo-mark">IT <span>STUDY</span> HUB</a>
   <ul class="nav-links">
-    <li><a href="index.html">Home</a></li>
-    <li><a href="courses.html">Courses</a></li>
-    <li><a href="blog.html" class="nav-active">Blog</a></li>
-    <li><a href="fileshare.html">File Share</a></li>
-    <li><a href="team.html">Community</a></li>
-    <li><a href="premium.html" class="nav-premium-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="nav-premium-svg" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Pricing</a></li>
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="courses.html" class="nav-link">Courses</a></li>
+    <li><a href="global.html" class="nav-link">Leaderboard</a></li>
+    <li><a href="blog.html" class="nav-link">Blog</a></li>
+    <li><a href="fileshare.html" class="nav-link">File Share</a></li>
+    <li><a href="team.html" class="nav-link">Community</a></li>
+    <li><a href="premium.html" class="nav-link nav-premium-link"><svg class="nav-premium-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Premium</a></li>
   </ul>
-  <button class="nav-hamburger" id="navHamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
   <div class="nav-auth">
-    <button class="btn-share" type="button" onclick="copyLink()" aria-label="Copy article link">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-      <span class="lbl">Share Article</span>
-    </button>
-    <a href="index.html" class="btn-exit" aria-label="Exit to home page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-      <span class="lbl-long">Exit to Home</span>
-    </a>
     <a href="Login.html" class="btn-nav-login" id="navLoginBtn">
-      <svg viewBox="0 0 14 14" fill="none"><path d="M9 1H12C12.5523 1 13 1.44772 13 2V12C13 12.5523 12.5523 13 12 13H9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M6 10L9 7L6 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 7H9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M9 1H12C12.5523 1 13 1.44772 13 2V12C13 12.5523 12.5523 13 12 13H9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M6 10L9 7L6 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 7H9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
       Login
     </a>
-    <div class="user-avatar-btn" id="userAvatarBtn" onclick="toggleDropdown()" style="display:none">
+    <div class="user-avatar-btn" id="userAvatarBtn" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="Account menu" style="display:none">
       <div class="avatar-circle" id="avatarInitial">?</div>
       <span class="avatar-name" id="avatarName">Student</span>
-      <span class="avatar-chevron">▾</span>
+      <span class="avatar-chevron"></span>
       <div class="user-dropdown" id="userDropdown">
         <div class="dd-header"><span class="dd-email" id="ddEmail">—</span><span class="dd-name" id="ddName">—</span></div>
-        <a href="courses.html" class="dd-item">My Courses</a>
-        <a href="profile.html" class="dd-item">Profile</a>
+        <a href="courses.html" class="dd-item"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7H10M7 4V10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>My Courses</a>
+        <a href="profile.html" class="dd-item"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="4" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M2 12C2 9.79 4.24 8 7 8C9.76 8 12 9.79 12 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Profile</a>
         <div class="dd-sep"></div>
-        <button class="dd-item danger" onclick="handleLogout()">Sign Out</button>
+        <button type="button" class="dd-item danger" onclick="handleLogout()"><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 1H2C1.45 1 1 1.45 1 2V12C1 12.55 1.45 13 2 13H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 10L11 7L8 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7H5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Sign Out</button>
       </div>
     </div>
   </div>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
 
-<div class="nav-mobile-drawer" id="mobileDrawer">
-  <button class="nav-mobile-close" id="drawerClose">✕ Close</button>
+<div class="nav-mobile-drawer" id="mobileDrawer" aria-hidden="true">
+  <button class="nav-mobile-close" id="drawerClose" type="button">✕ Close</button>
   <a href="index.html">Home</a>
   <a href="courses.html">Courses</a>
-  <a href="blog.html" class="nav-active">Blog</a>
+  <a href="global.html">Leaderboard</a>
+  <a href="blog.html">Blog</a>
   <a href="fileshare.html">File Share</a>
   <a href="team.html">Community</a>
-  <a href="premium.html" class="nav-premium-link">Pricing</a>
-  <a href="index.html" class="nav-exit-link">← Exit to Home</a>
+  <a href="premium.html" class="nav-premium-link"><svg class="nav-premium-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Premium</a>
 </div>
-
 <main id="appRoot"></main>
 <footer>
   <div class="footer-main">
@@ -1538,44 +1531,11 @@ function copyLink(){
   function fallback(){ const t = document.createElement('textarea'); t.value = url; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { showToast('Press Ctrl+C to copy the address bar'); } t.remove(); }
 }
 
-/* Dropdown + signed-in display (display only; real checks happen on the server) */
-function toggleDropdown(){document.getElementById('userDropdown').classList.toggle('open');}
-document.addEventListener('click',function(e){var b=document.getElementById('userAvatarBtn');if(b&&!b.contains(e.target))document.getElementById('userDropdown').classList.remove('open');});
-function updateAuthUI(){
-  var s=null;try{s=JSON.parse(localStorage.getItem('ish_session')||'null');}catch(e){}
-  var l=document.getElementById('navLoginBtn'),a=document.getElementById('userAvatarBtn');
-  if(s&&s.name){
-    l.style.display='none';a.style.display='flex';
-    document.getElementById('avatarInitial').textContent=s.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
-    document.getElementById('avatarName').textContent=s.name.split(' ')[0];
-    document.getElementById('ddName').textContent=s.name;
-    document.getElementById('ddEmail').textContent=s.email||'';
-  }else{l.style.display='flex';a.style.display='none';}
-}
-async function handleLogout(){
-  document.getElementById('userDropdown').classList.remove('open');
-  if (window.ishConfirmSignOut && !(await window.ishConfirmSignOut())) return;
-  try {
-    const { signOutEverywhere } = await import('/js/auth.js');
-    await signOutEverywhere({ redirect: 'index.html' });
-  } catch (e) {
-    console.error('Sign out failed:', e);
-  }
-}
-updateAuthUI();
-/* Mobile menu */
-(function(){
-  var h=document.getElementById('navHamburger'),d=document.getElementById('mobileDrawer'),c=document.getElementById('drawerClose');
-  function open(){d.classList.add('open');h.classList.add('open');document.body.style.overflow='hidden';}
-  function close(){d.classList.remove('open');h.classList.remove('open');document.body.style.overflow='';}
-  h.addEventListener('click',function(){d.classList.contains('open')?close():open();});
-  c.addEventListener('click',close);
-  d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
-})();
 
 </script>
 <script src="js/ish-cursor-guard.js" defer></script>
 <script src="js/ish-a11y.js" defer></script>
 <script src="/js/ish-confirm.js" defer></script>
+<script src="js/nav.js" defer></script>
 </body>
 </html>
