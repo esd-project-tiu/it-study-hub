@@ -86,11 +86,14 @@
       // Narrow screens: a strip across the top, above the headline.
       var x0 = narrow ? 16 : Math.round(W * 0.705);
       var right = narrow ? 16 : 40;
-      var y0 = narrow ? 92 : 150;
-      var bottom = narrow ? H * 0.40 : H - 70;
+      // The header sits above the hero (not over it), so the panel is centred in the hero on desktop.
+      var y0 = narrow ? 56 : 0;
+      var bottom = narrow ? H * 0.40 : H;
       cols = Math.max(6, Math.floor((W - x0 - right) / cs));
-      rows = Math.max(5, Math.floor((bottom - y0) / cs));
-      ox = narrow ? Math.round((W - cols * cs) / 2) : x0; oy = y0;
+      rows = narrow ? Math.max(5, Math.floor((bottom - y0) / cs))
+                    : Math.max(5, Math.floor((H - 2 * 56 - 54) / cs));
+      ox = narrow ? Math.round((W - cols * cs) / 2) : x0;
+      oy = narrow ? y0 : Math.round((H - (rows * cs + 54)) / 2 + 40);   // panel frame spans oy-40 .. oy+rows*cs+14
       G = undefined;
       makeMaze(false);
     }
