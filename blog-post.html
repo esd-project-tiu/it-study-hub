@@ -1362,7 +1362,7 @@ var AUTHOR_INITIAL=function(n){return (n||'?').trim().charAt(0).toUpperCase();};
 var AVATAR=function(n){return n==='IT Study Hub'?'<span class="avatar avatar-logo" aria-hidden="true"><img src="/img/logo-mark.svg" alt=""></span>':'<span class="avatar" aria-hidden="true">'+AUTHOR_INITIAL(n)+'</span>';};
 /* Cover images: img/blog/<slug>.jpg, falling back to .png then .webp; with none, the icon art is shown. */
 function coverFail(img){var t=(img.getAttribute('data-try')||'').split(',').filter(Boolean);if(t.length){var e=t.shift();img.setAttribute('data-try',t.join(','));img.src=img.src.replace(/\.[a-z]+(\?.*)?$/,'.'+e);}else{img.remove();}}
-function coverImg(slug,cls,alt){return '<img class="'+cls+'" src="img/blog/'+slug+'.jpg" alt="'+(alt||'')+'" loading="lazy" decoding="async" data-try="png,webp" onload="this.parentNode.classList.add(\'has-cover\')" onerror="coverFail(this)">';}
+function coverImg(slug,cls,alt){var p=POSTS.find(function(x){return x.slug===slug;});return '<img class="'+cls+'" src="/images/blogs/Blog_'+(p?p.id+1:1)+'.png" alt="'+(alt||'')+'" loading="lazy" decoding="async" onload="this.parentNode.classList.add(\'has-cover\')" onerror="this.remove()">';}
 var CLOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
