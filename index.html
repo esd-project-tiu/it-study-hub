@@ -84,13 +84,18 @@
 
 <!-- 1. Hero -->
 <section class="hero" aria-labelledby="hero-h">
-  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-term" id="heroTerm" aria-hidden="true">
+    <div class="ht-bar"><span class="ht-dot"></span><span class="ht-dot"></span><span class="ht-dot"></span><span class="ht-file">fib.py</span><span class="ht-status">ready</span></div>
+    <div class="ht-langs"><span>C</span><span>C++</span><span>Java</span><span>JS</span><span>Python</span><span>R</span></div>
+    <pre class="ht-code"></pre>
+    <div class="ht-out"><span class="ht-prompt">$ output</span><div class="ht-out-body"></div></div>
+  </div>
   <div class="hero-inner">
     <h1 id="hero-h">WATCH CODE RUN.<br><span class="hl">THEN LEARN IT.</span></h1>
     <p class="lede">Course notes, PDFs and skill quizzes for IT students, in C, Java, Python, C++, R and JavaScript.</p>
     <div class="actions">
       <a href="courses.html" class="btn btn-lime" id="heroAuthBtn">Start learning</a>
-      <a href="#run" class="btn btn-ghost">See it run <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
+      <a href="#courses" class="btn btn-ghost">See the courses <i class="ti ti-arrow-down" aria-hidden="true"></i></a>
     </div>
     <p class="fine">Modules 1–6 of every course are free.</p>
   </div>
@@ -123,44 +128,6 @@
   } catch (e) {}
 })();
 </script>
-
-<!-- 2. Scroll to run -->
-<section class="run" id="run" aria-labelledby="run-h">
-  <div class="run-stage" tabindex="0" aria-label="Bubble sort stepped by scrolling. The arrow keys also step through it.">
-    <div class="run-head">
-      <h2 class="display" id="run-h">SCROLL. <span class="hl">IT RUNS.</span></h2>
-      <p>Every bit of scrolling executes one step of bubble sort. <span class="run-count" aria-hidden="true"></span></p>
-    </div>
-    <div class="run-grid">
-      <div class="code-card">
-        <div class="card-bar"><span>bubble_sort.py</span></div>
-        <pre class="code"><code><span class="code-line"><span class="k">def</span> <span class="f">bubble_sort</span>(a):</span><span class="code-line">    n = <span class="f">len</span>(a)</span><span class="code-line">    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(n - <span class="n">1</span>):</span><span class="code-line">        <span class="k">for</span> j <span class="k">in</span> <span class="f">range</span>(n - <span class="n">1</span> - i):</span><span class="code-line">            <span class="k">if</span> a[j] &gt; a[j + <span class="n">1</span>]:</span><span class="code-line">                a[j], a[j + <span class="n">1</span>] = a[j + <span class="n">1</span>], a[j]</span><span class="code-line">    <span class="k">return</span> a</span></code></pre>
-      </div>
-      <div class="viz-card">
-        <div class="bars" role="img" aria-label="Eight bars being sorted"></div>
-        <dl class="readout">
-          <div><dt>i</dt><dd data-v="i">-</dd></div>
-          <div><dt>j</dt><dd data-v="j">-</dd></div>
-          <div><dt>a[j] &gt; a[j+1]</dt><dd data-v="test">-</dd></div>
-          <div><dt>comparisons</dt><dd data-v="comps">0</dd></div>
-          <div><dt>swaps</dt><dd data-v="swaps">0</dd></div>
-        </dl>
-        <p class="run-caption" role="status" aria-live="polite"></p>
-      </div>
-    </div>
-    <div class="run-controls">
-      <div class="run-buttons">
-        <button type="button" class="btn-mini" data-run="prev">Back</button>
-        <button type="button" class="btn-mini" data-run="next">Step</button>
-        <button type="button" class="btn-mini" data-run="play" aria-pressed="false">Play</button>
-        <button type="button" class="btn-mini" data-run="reset">Restart</button>
-      </div>
-      <div class="run-progress" aria-hidden="true"><span class="run-progress-fill"></span></div>
-      <button type="button" class="btn-mini btn-text" data-run="skip">Skip ahead</button>
-    </div>
-    <p class="run-end" hidden>Now pick a course and learn how to write it. <a href="#courses">Choose a course</a></p>
-  </div>
-</section>
 
 <!-- 3. Roadmap -->
 <section class="band" id="courses" aria-labelledby="road-h">
