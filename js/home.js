@@ -202,6 +202,6 @@
     question();
   }
 
-  function boot() { initHero(); initRoadmap(); initQuiz(); }
+  function boot() { initRoadmap(); initQuiz(); }   /* the hero code card is static now; initHero is no longer used */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
