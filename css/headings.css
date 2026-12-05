@@ -1,0 +1,21 @@
+/* ════════════════════════════════════════════════════════════════
+   ONE HEADLINE FONT for the whole site (loaded last on every page)
+     Page and section titles (h1, h2) .... Bebas Neue
+     Text ................................ DM Sans
+     Labels / code ....................... JetBrains Mono
+   Pop-ups (cookie banner, dialogs) keep their own small headings.
+════════════════════════════════════════════════════════════════ */
+:where(h1, h2):not([role="dialog"] *):not(#ish-consent *):not(#ish-cfba *) {
+  font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  font-style: normal;
+}
+:where(h1, h2):not([role="dialog"] *):not(#ish-consent *):not(#ish-cfba *) :is(em, span, i, b, strong) {
+  font-family: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+}
+/* long words and email addresses never push the page wider than a phone screen */
+h1, h2 { overflow-wrap: break-word; }
+a[href^="mailto:"] { overflow-wrap: anywhere; }
