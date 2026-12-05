@@ -141,6 +141,16 @@ nav.ish-nav .nav-hamburger.open span:nth-child(3){transform:translateY(-6.5px) r
   nav.ish-nav .admin-badge-nav{display:none}
   nav.ish-nav .btn-nav-login{padding:6px 12px}
 }
+@media (max-width:380px){
+  nav.ish-nav{padding:0 14px}
+  nav.ish-nav .nav-logo{font-size:13px;gap:6px}
+  nav.ish-nav .nav-logo-mark{width:24px;height:24px}
+  nav.ish-nav .btn-nav-login svg{display:none}
+}
+@media (max-width:340px){
+  nav.ish-nav .nav-logo{font-size:12px;letter-spacing:.06em}
+  nav.ish-nav .btn-nav-login{padding:6px 10px;font-size:10px}
+}
 @media (prefers-reduced-motion:reduce){
   nav.ish-nav *,.nav-mobile-drawer{transition:none!important}
 }
