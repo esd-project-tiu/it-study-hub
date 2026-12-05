@@ -19,7 +19,7 @@
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Syne', sans-serif;
   cursor: default;
 }
 
@@ -56,7 +56,7 @@ body::before {
 
 .nav-back-btn {
   display: flex; align-items: center; gap: 7px;
-  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  font-family: 'Space Mono', monospace; font-size: 11px;
   color: #6b6b80; text-decoration: none;
   border: 1px solid #1e1e2e; border-radius: 6px;
   padding: 6px 14px; transition: all 0.2s;
@@ -66,7 +66,7 @@ body::before {
 
 .nav-courses-btn {
   display: flex; align-items: center; gap: 7px;
-  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  font-family: 'Space Mono', monospace; font-size: 11px;
   color: #000; background: #c8f135;
   text-decoration: none; border-radius: 6px;
   padding: 6px 14px; transition: all 0.2s;
@@ -91,7 +91,7 @@ body::before {
 
 .quiz-header .badge {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 11px;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -157,7 +157,7 @@ body::before {
 .subject-card:hover::before { transform: scaleX(1); }
 .subject-card .icon { font-size: 28px; margin-bottom: 14px; display: block; }
 .subject-card h3    { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
-.subject-card p     { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.subject-card p     { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
 
 /* ── QUIZ SCREEN ── */
 #quizScreen { display: none; animation: fadeUp 0.4s ease both; }
@@ -171,12 +171,12 @@ body::before {
   gap: 10px;
 }
 .quiz-subject-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 11px; letter-spacing: 2px;
   text-transform: uppercase; color: var(--accent);
 }
 .quiz-progress-text {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 12px; color: var(--muted);
 }
 
@@ -196,7 +196,7 @@ body::before {
 
 .level-tag {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 10px; letter-spacing: 2px;
   text-transform: uppercase;
   padding: 3px 10px; border-radius: 2px; margin-bottom: 16px;
@@ -212,7 +212,7 @@ body::before {
   padding: 32px 28px;
   margin-bottom: 20px;
 }
-.question-num  { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+.question-num  { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 14px; }
 .question-text { font-size: 17px; font-weight: 600; line-height: 1.5; margin-bottom: 4px; }
 
 .code-block {
@@ -221,7 +221,7 @@ body::before {
   border-radius: 8px;
   padding: 14px 18px;
   margin: 16px 0;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 13px; color: #a8b2d8;
   line-height: 1.6; white-space: pre; overflow-x: auto;
 }
@@ -246,7 +246,7 @@ body::before {
   display: flex; align-items: center; gap: 10px;
 }
 .option-btn .opt-letter {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 11px; color: var(--muted); min-width: 18px;
 }
 .option-btn:hover:not(:disabled) {
@@ -314,14 +314,14 @@ body::before {
 .result-level-name.advanced     { color: var(--advanced); }
 
 .result-subject {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 12px; color: var(--muted);
   letter-spacing: 2px; text-transform: uppercase;
   margin-bottom: 24px;
 }
 
 .score-display {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   font-size: 48px; font-weight: 700; margin-bottom: 6px;
 }
 .score-label { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
@@ -340,7 +340,7 @@ body::before {
 .breakdown-item { background: #0d0d14; border-radius: 10px; padding: 16px 10px; }
 .breakdown-item .bd-label {
   font-size: 11px; color: var(--muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
 }
 .breakdown-item .bd-val { font-size: 22px; font-weight: 800; }
@@ -374,7 +374,7 @@ body::before {
 /* ── SECTION TITLE ── */
 .section-title {
   font-size: 13px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Space Mono', monospace;
   color: var(--muted);
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -398,5 +398,3 @@ body::before {
 @media (max-width: 500px) {
   .options-grid { grid-template-columns: 1fr; }
 }
-
-h1,h2,h3,h4{font-family:'Syne',sans-serif}
