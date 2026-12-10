@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════
    IT Study Hub — home.js  (homepage only)
 
-   1. Hero: a small editor that types and runs a short program in each of the six course languages.
+   1. Hero: a route map of the six course languages (tap one to ride its line).
    2. Roadmap: pick a language, see all 12 modules (titles are embedded in the page at build time).
    3. Mini quiz: three questions, answered and scored in the browser.
 
@@ -113,6 +113,81 @@
     start();
   }
 
+  /* ───────────────────────── 1b. HERO: route map ─────────────────────────
+     Six language lines run through the shared stops (variables, loops, functions) to the skill quiz, then carry on
+     as dotted lines into the premium modules. Hover or tap a language to isolate its line; click to ride it.
+     Modules 1–6 are free on every course (same rule as the roadmap below). */
+  function initHeroMap() {
+    var box = $('#heroMap'); if (!box) return;
+    var svg = $('.hm-svg', box), cap = $('.hm-cap', box);
+    var langs = [
+      { n: 'C',          c: '#c8f135', s: 'Pointers' },
+      { n: 'Java',       c: '#ff6b5e', s: 'OOP' },
+      { n: 'Python',     c: '#60a5fa', s: 'Dictionaries' },
+      { n: 'C++',        c: '#b794ff', s: 'Classes' },
+      { n: 'R',          c: '#2dd4bf', s: 'Data frames' },
+      { n: 'JavaScript', c: '#ff5fb0', s: 'The DOM' }
+    ];
+    var DEF = 'Learn variables, loops and functions once. Tap a language to ride its line.';
+    cap.textContent = DEF;
+    var X0 = 110, FAN = 215, XQ = 485, XT = 556, SPOT = 445, CY = 190, lines = '', labels = '', st = '';
+    langs.forEach(function (L, i) {
+      var yt = 70 + 48 * i, yi = CY + (i - 2.5) * 7, dy = Math.abs(yt - yi);
+      var d = 'M' + X0 + ' ' + yt + ' H' + (FAN - dy) + ' L' + FAN + ' ' + yi + ' H' + XQ;
+      lines += '<g class="hm-ln" style="--i:' + i + '">' +
+        '<path class="main" pathLength="1" d="' + d + '" stroke="' + L.c + '"/>' +
+        '<path class="tail" d="M' + XQ + ' ' + yi + ' H' + XT + '" stroke="' + L.c + '"/>' +
+        '<circle cx="' + X0 + '" cy="' + yt + '" r="6" fill="#04040a" stroke="' + L.c + '" stroke-width="3"/>' +
+        '<circle class="hm-spot" cx="' + SPOT + '" cy="' + yi + '" r="3.2" fill="#04040a" stroke="#fff" stroke-width="2"/></g>';
+      labels += '<g class="hm-lbl" tabindex="0" role="button" aria-pressed="false" aria-label="' + L.n + ' line">' +
+        '<rect class="hm-hit" x="0" y="' + (yt - 22) + '" width="106" height="44"/>' +
+        '<text class="hm-name" x="98" y="' + (yt + 5) + '" text-anchor="end">' + L.n + '</text>' +
+        '<text class="hm-sub" x="98" y="' + (yt + 21) + '" text-anchor="end" fill="' + L.c + '">' + L.s + '</text></g>';
+    });
+    var B = CY + 54, A = CY - 38;
+    [[250, 'Variables', B, 0], [330, 'Loops', A, 0], [410, 'Functions', B, 0], [XQ, 'Skill quiz', A, 1]].forEach(function (s) {
+      st += '<rect class="hm-stop' + (s[3] ? ' end' : '') + '" x="' + (s[0] - 8) + '" y="' + (CY - 27) + '" width="16" height="54" rx="8"/>' +
+        '<text class="hm-sname" x="' + s[0] + '" y="' + s[2] + '">' + s[1] + '</text>';
+    });
+    st += '<text class="hm-prem" x="' + XT + '" y="' + B + '">Premium</text>';
+    svg.innerHTML = lines + st + labels + '<circle class="hm-train" r="6" cx="0" cy="0"/>';
+
+    var lg = $$('.hm-ln', svg), lb = $$('.hm-lbl', svg), train = $('.hm-train', svg);
+    var sel = -1, hov = -1, raf = 0;
+    function stopTrain() { if (raf) { cancelAnimationFrame(raf); raf = 0; } train.style.opacity = 0; }
+    function ride(i) {
+      stopTrain(); if (reduce) return;
+      var p = $('.main', lg[i]), len = p.getTotalLength(), t0 = null;
+      train.setAttribute('stroke', langs[i].c); train.style.opacity = 1;
+      (function tick(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - k, 3), pt = p.getPointAtLength(len * e);
+        train.setAttribute('cx', pt.x); train.setAttribute('cy', pt.y);
+        if (k < 1) raf = requestAnimationFrame(tick);
+        else { raf = 0; setTimeout(function () { if (sel === i) train.style.opacity = 0; }, 500); }
+      })(performance.now());
+    }
+    function apply() {
+      var a = hov >= 0 ? hov : sel;
+      langs.forEach(function (L, i) {
+        var off = a >= 0 && i !== a;
+        lg[i].classList.toggle('hm-dim', off); lg[i].classList.toggle('on', i === a);
+        lb[i].classList.toggle('hm-dimlbl', off); lb[i].classList.toggle('on', i === a);
+        lb[i].setAttribute('aria-pressed', String(sel === i));
+      });
+      cap.textContent = a >= 0 ? langs[a].n + ': the shared basics, then ' + langs[a].s + '. Modules 1–6 are free.' : DEF;
+    }
+    function toggle(i) { var was = sel; sel = (sel === i ? -1 : i); apply(); if (sel >= 0 && sel !== was) ride(sel); else if (sel < 0) stopTrain(); }
+    lb.forEach(function (el, i) {
+      el.addEventListener('mouseenter', function () { hov = i; apply(); });
+      el.addEventListener('mouseleave', function () { hov = -1; apply(); });
+      el.addEventListener('focus', function () { hov = i; apply(); });
+      el.addEventListener('blur', function () { hov = -1; apply(); });
+      el.addEventListener('click', function () { toggle(i); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); } });
+    });
+  }
+
   /* ───────────────────────── 3. ROADMAP ───────────────────────── */
   function initRoadmap() {
     var dataEl = $('#roadmap-data'), root = $('#roadmap');
@@ -202,6 +277,6 @@
     question();
   }
 
-  function boot() { initRoadmap(); initQuiz(); }   /* the hero code card is static now; initHero is no longer used */
+  function boot() { initHeroMap(); initRoadmap(); initQuiz(); }   /* the old typing-code hero (initHero) is no longer used */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
