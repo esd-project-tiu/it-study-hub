@@ -553,11 +553,20 @@ footer { border-top: 1px solid var(--border, rgba(255,255,255,0.08)); background
 @media (prefers-reduced-motion: reduce) { .btn-soon::before { animation: none; } }
 
 /* ── HERO: route map (replaces the old static code card) ──
+   Same window frame as the old card: lime hairline, blurred dark glass, traffic-light bar, mono type, lime "output" line.
    Six language lines run through shared stops to the skill quiz, then carry on as dotted lines into the premium modules. */
-.hero-map { position: absolute; z-index: 1; top: 53%; right: 40px; transform: translateY(-50%); width: clamp(360px, 33vw, 660px); box-sizing: border-box; }
-.hero-map::before { content: ''; position: absolute; inset: -12% -8% 0 -4%; z-index: -1; background: radial-gradient(ellipse 60% 55% at 60% 42%, rgba(200,241,53,0.10), transparent 70%); pointer-events: none; }
+.hero-map { position: absolute; z-index: 1; top: 50%; right: 48px; transform: translateY(-50%); width: clamp(340px, 30vw, 580px); box-sizing: border-box;
+  border: 1px solid rgba(200,241,53,0.2); border-radius: 14px; background: rgba(8,10,16,0.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 70px rgba(200,241,53,0.07); overflow: hidden; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.hm-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.hm-dot { width: 9px; height: 9px; border-radius: 50%; background: #2a2d3a; }
+.hm-dot:nth-child(1) { background: #ff5f56; } .hm-dot:nth-child(2) { background: #ffbd2e; } .hm-dot:nth-child(3) { background: #27c93f; }
+.hm-file { margin-left: 8px; font-size: 12px; color: var(--muted2, #b3b5c9); }
+.hm-status { margin-left: auto; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #8a8ca3); }
+.hm-body { padding: 16px 18px 4px; }
 .hm-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.hm-cap { margin: 12px 0 0; min-height: 44px; max-width: 46ch; text-wrap: balance; font-family: var(--ff-body, 'DM Sans', sans-serif); font-size: 15px; line-height: 1.45; color: var(--muted2, #b3b5c9); }
+.hm-cap { margin: 0; padding: 11px 18px 14px; min-height: 66px; box-sizing: border-box; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; line-height: 1.6; color: var(--lime, #c8f135); }
+.hm-cap::before { content: '$ route'; display: block; margin-bottom: 4px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #8a8ca3); }
 .hm-ln path { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .hm-ln .main { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hm-draw 1.1s ease-out forwards; animation-delay: calc(var(--i) * 90ms); }
 .hm-ln .tail { stroke-dasharray: .1 9; opacity: 0; animation: hm-fade .6s ease-out 1.3s forwards; }
@@ -569,25 +578,27 @@ footer { border-top: 1px solid var(--border, rgba(255,255,255,0.08)); background
 .hm-spot { opacity: 0; transition: opacity .2s; }
 .hm-ln.on .hm-spot { opacity: 1; }
 .hm-lbl { cursor: pointer; outline: none; }
-.hm-name { font-family: var(--ff-body, 'DM Sans', sans-serif); font-weight: 600; font-size: 16px; fill: var(--text, #eeeef5); }
-.hm-sub { font-family: var(--ff-body, 'DM Sans', sans-serif); font-weight: 500; font-size: 13px; opacity: 0; transition: opacity .2s; }
+.hm-name { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; font-size: 14px; fill: #e6e8f0; }
+.hm-sub { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 400; font-size: 12px; opacity: 0; transition: opacity .2s; }
 .hm-lbl.on .hm-sub { opacity: 1; }
 .hm-lbl:focus-visible .hm-name { text-decoration: underline; text-decoration-thickness: 2px; }
 .hm-hit { fill: transparent; }
-.hm-stop { fill: var(--bg, #04040a); stroke: var(--text, #eeeef5); stroke-width: 3; }
-.hm-stop.end { fill: var(--text, #eeeef5); }
-.hm-sname, .hm-prem { font-family: var(--ff-body, 'DM Sans', sans-serif); font-weight: 600; font-size: 14px; text-anchor: middle; fill: var(--text, #eeeef5); }
+.hm-stop { fill: var(--bg, #04040a); stroke: #e6e8f0; stroke-width: 3; }
+.hm-stop.end { fill: #e6e8f0; }
+.hm-sname, .hm-prem { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; font-size: 12.5px; text-anchor: middle; fill: #e6e8f0; }
 .hm-prem { fill: var(--gold, #f7b731); }
 .hm-train { opacity: 0; fill: #fff; stroke-width: 4; pointer-events: none; }
 @media (max-width: 960px) {
   .hero { align-items: flex-end; padding: 48px 48px 44px; }
-  .hero-map { top: 24px; left: 48px; right: 48px; width: auto; max-width: 520px; transform: none; }
+  .hero-map { top: 24px; left: 48px; right: 48px; width: auto; max-width: 560px; transform: none; }
+  .hm-body { padding: 12px 14px 2px; }
+  .hm-cap { min-height: 56px; padding: 8px 16px 10px; }
 }
 @media (max-width: 640px) {
   .hero { padding: 48px 20px 44px; }
   .hero-map { left: 20px; right: 20px; max-width: none; }
-  .hm-name { font-size: 19px; } .hm-sub { font-size: 15px; } .hm-sname, .hm-prem { font-size: 16px; }
-  .hm-cap { font-size: 13px; min-height: 36px; }
+  .hm-name { font-size: 17px; } .hm-sub { font-size: 14px; } .hm-sname, .hm-prem { font-size: 15px; }
+  .hm-cap { font-size: 11.5px; min-height: 52px; }
 }
 @media (min-width: 641px) and (max-width: 960px) and (max-height: 760px) { .hero-map { display: none; } }
 @media (max-width: 640px) and (max-height: 650px) { .hero-map { display: none; } }
