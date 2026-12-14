@@ -555,7 +555,7 @@ footer { border-top: 1px solid var(--border, rgba(255,255,255,0.08)); background
 /* ── HERO: route map (replaces the old static code card) ──
    Same window frame as the old card: lime hairline, blurred dark glass, traffic-light bar, mono type, lime "output" line.
    Six language lines run through shared stops to the skill quiz, then carry on as dotted lines into the premium modules. */
-.hero-map { position: absolute; z-index: 1; top: 50%; right: 48px; transform: translateY(-50%); width: clamp(340px, 30vw, 580px); box-sizing: border-box;
+.hero-map { position: absolute; z-index: 1; bottom: 56px; right: 48px; width: clamp(340px, 28vw, 540px); box-sizing: border-box;
   border: 1px solid rgba(200,241,53,0.2); border-radius: 14px; background: rgba(8,10,16,0.8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 70px rgba(200,241,53,0.07); overflow: hidden; font-family: 'JetBrains Mono', ui-monospace, monospace; }
 .hm-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
@@ -590,7 +590,7 @@ footer { border-top: 1px solid var(--border, rgba(255,255,255,0.08)); background
 .hm-train { opacity: 0; fill: #fff; stroke-width: 4; pointer-events: none; }
 @media (max-width: 960px) {
   .hero { align-items: flex-end; padding: 48px 48px 44px; }
-  .hero-map { top: 24px; left: 48px; right: 48px; width: auto; max-width: 560px; transform: none; }
+  .hero-map { top: 24px; bottom: auto; left: 48px; right: 48px; width: auto; max-width: 560px; }
   .hm-body { padding: 12px 14px 2px; }
   .hm-cap { min-height: 56px; padding: 8px 16px 10px; }
 }
